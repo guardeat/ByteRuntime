@@ -71,21 +71,23 @@ level.destroy(tank);                                                            
 - An orphan's place, until it is destroyed or saved, is its last world transform: its parent's local transform is gone.
 
 ## 6. Prefabs
-- A `Prefab` is a subtree in a small world of its own, built with the same API as a scene:
+- `Scene::copy(source, entity, place, parent)` copies a subtree with all its components, from another scene or the same
+  one. A `Prefab` is nothing more than a scene with a root, built with the functions every scene has:
   ```cpp
-  runtime::Prefab tank;                                             // its root exists already
-  tank.world().emplace<Health>(tank.root(), 100);
-  const ecs::Entity turret = tank.create({.translation = {0.0f, 1.2f, 0.0f}}, tank.root());
-  tank.world().emplace<Turret>(turret);
+  runtime::Prefab tank;
+  tank.scene.world().emplace<Health>(tank.root, 100);
+  const ecs::Entity turret = tank.scene.create({.translation = {0.0f, 1.2f, 0.0f}}, tank.root);
+  tank.scene.world().emplace<Turret>(turret);
 
-  const ecs::Entity enemy = level.instantiate(tank, {.translation = {9.0f, 0.0f, 0.0f}});
-  level.world().get<Health>(enemy).points = 50;                   // instances are ordinary entities
+  const auto enemy = level.instantiate(tank, {.translation = {9.0f, 0.0f, 0.0f}}); // copy() of its root
+  level.world().get<Health>(*enemy).points = 50;                                   // instances are ordinary entities
   ```
 - Instances are copies without a link back: changing the prefab later changes new instances only.
-- Copying needs one addition to ByteECS: create an entity as a copy of one in another world (`ComponentInfo` already
-  knows how to copy). Adding a component that cannot be copied to a prefab is an error of `instantiate()`.
-- Components that hold an `Entity` of the prefab must point to the copy in the instance. A component type says so by
-  providing `void remap_entities(const EntityMap&)`; types that hold an `Entity` without it keep the value.
+- `place` is applied on top of the root's own local transform, so a prefab that is scaled stays scaled.
+- A component that cannot be copied is an error that names it, and nothing is created.
+- Components that hold entities of the copied group must point to the copies: a type says so by providing
+  `void remap_entities(const ecs::EntityMap&)`. Without it, it keeps the value.
+- The copying itself is ByteECS's `bulk().copy()`; ByteRuntime adds links and places.
 
 ## 7. Jobs
 ```cpp

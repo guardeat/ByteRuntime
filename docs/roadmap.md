@@ -20,8 +20,8 @@ noise) → one commit.
   - 3a: `Scene`: create, destroy, parents, `KeepTransform`, `flush()`
   - 3b: `update()`, `compute_world_transform()`
   - 3c: benchmark at 100k entities, flat and deep
-- [ ] **Step 4 — Prefabs.** The copy function in ByteECS (own commit there), `Prefab`, `instantiate()`, entity
-  remapping.
+- [x] **Step 4 — Prefabs.** The copy function in ByteECS (own commit there), `Scene::copy()`, `Prefab`,
+  `instantiate()`, entity remapping.
 - [ ] **Step 5 — Jobs.** `JobPool`, `parallel_for`; a parallel `each` in ByteECS (own commit there) that takes any such
   function. TSan tests; benchmark.
 

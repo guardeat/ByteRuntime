@@ -1,7 +1,10 @@
 #include <bytee/runtime/config.hpp>
+#include <bytee/runtime/prefab.hpp>
 #include <bytee/runtime/scene.hpp>
 
+#include <cstddef>
 #include <ranges>
+#include <vector>
 
 namespace bytee::runtime {
 
@@ -30,6 +33,44 @@ ecs::Entity Scene::create(const math::Transform& local, std::optional<ecs::Entit
     }
     world_.get<WorldTransform>(entity).value_ = compute_world_transform(entity);
     return entity;
+}
+
+Result<ecs::Entity> Scene::copy(const Scene& source, ecs::Entity entity, const math::Transform& place,
+                                std::optional<ecs::Entity> parent) {
+    BYTEE_RUNTIME_ASSERT(has_transforms(source.world_, entity), "copy: entity {} must be alive and have transforms",
+                         entity.index);
+    // Everything to copy, parents before their children, and where each one's parent is in the list.
+    std::vector<ecs::Entity> originals{entity};
+    std::vector<std::size_t> parents{0};
+    for (std::size_t i = 0; i < originals.size(); ++i) {
+        if (const ecs::ComponentInfo* info = source.world_.find_uncopyable(originals[i])) {
+            return make_error(ErrorCode::NotSupported, "copy: component {} cannot be copied", info->name);
+        }
+        for (const ecs::Entity child : source.children(originals[i])) {
+            originals.push_back(child);
+            parents.push_back(i);
+        }
+    }
+
+    const std::vector<ecs::Entity> copies = world_.bulk().copy(source.world_, originals);
+    LocalTransform& local = world_.get<LocalTransform>(copies[0]);
+    local.value = place * local.value;
+    if (parent) {
+        set_parent(copies[0], *parent, KeepTransform::Local);
+    }
+    world_.get<WorldTransform>(copies[0]).value_ = compute_world_transform(copies[0]);
+    for (std::size_t i = 1; i < copies.size(); ++i) {
+        const ecs::Entity above = copies[parents[i]];
+        hierarchy_.set_parent(copies[i], above);
+        world_.get<WorldTransform>(copies[i]).value_ =
+            world_.get<WorldTransform>(above).value_ * world_.get<LocalTransform>(copies[i]).value;
+    }
+    return copies[0];
+}
+
+Result<ecs::Entity> Scene::instantiate(const Prefab& prefab, const math::Transform& place,
+                                       std::optional<ecs::Entity> parent) {
+    return copy(prefab.scene, prefab.root, place, parent);
 }
 
 void Scene::destroy(ecs::Entity entity) {

@@ -2,6 +2,7 @@
 //   bytee_runtime_benchmarks [--quick]   (--quick: 1,000 entities instead of 100,000, for automated runs)
 // Build with the release preset for meaningful numbers.
 
+#include <bytee/runtime/prefab.hpp>
 #include <bytee/runtime/scene.hpp>
 
 #include <algorithm>
@@ -46,6 +47,12 @@ std::vector<ecs::Entity> fill(runtime::Scene& scene, std::size_t count, std::siz
     return entities;
 }
 
+void fill_below(runtime::Scene& scene, ecs::Entity parent, std::size_t count) {
+    for (std::size_t i = 0; i < count; ++i) {
+        scene.create({.translation = {0.1f, 0.0f, 0.0f}}, parent);
+    }
+}
+
 void benchmark_shape(std::string_view name, std::size_t count, std::size_t depth) {
     runtime::Scene scene;
     const std::vector<ecs::Entity> entities = fill(scene, count, depth);
@@ -64,6 +71,15 @@ int main(int argc, char** argv) {
     benchmark_shape("update, pairs", count, 2);
     benchmark_shape("update, chains of 10", count, 10);
     benchmark_shape("update, chains of 100", count, 100);
+
+    runtime::Prefab prefab;
+    fill_below(prefab.scene, prefab.root, 9);
+    runtime::Scene crowd;
+    report("instantiate a prefab of 10", count, best_of(1, [&] {
+               for (std::size_t i = 0; i < count; i += 10) {
+                   static_cast<void>(crowd.instantiate(prefab));
+               }
+           }));
 
     runtime::Scene scene;
     std::vector<ecs::Entity> entities;

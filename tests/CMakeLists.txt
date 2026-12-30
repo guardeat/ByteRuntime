@@ -25,7 +25,7 @@ bytee_runtime_add_test_executable(bytee_runtime_base_tests
 )
 
 bytee_runtime_add_test_executable(bytee_runtime_scene_tests
-    SOURCES scene/test_hierarchy.cpp scene/test_scene.cpp scene/test_update.cpp
+    SOURCES scene/test_copy.cpp scene/test_hierarchy.cpp scene/test_scene.cpp scene/test_update.cpp
     LIBRARIES bytee::runtime_scene
 )
 

@@ -22,6 +22,7 @@
 #include <bytee/ecs/world.hpp>
 #include <bytee/math/transform.hpp>
 #include <bytee/runtime/detail/hierarchy.hpp>
+#include <bytee/runtime/error.hpp>
 #include <bytee/runtime/transform.hpp>
 
 #include <optional>
@@ -29,6 +30,8 @@
 #include <vector>
 
 namespace bytee::runtime {
+
+struct Prefab;
 
 // What stays the same when an entity gets another parent.
 enum class KeepTransform {
@@ -50,6 +53,15 @@ public:
 
     // A new entity at `local`, relative to `parent` if there is one. Its world transform is right at once.
     ecs::Entity create(const math::Transform& local = {}, std::optional<ecs::Entity> parent = std::nullopt);
+    // Copies `entity` and everything below it, with all components, from `source`: another scene or this one. The copy
+    // becomes a child of `parent` if there is one, else a root, and `place` is added on top of its local transform: a
+    // copy without a place has the original's. Returns the copy of `entity`; nothing is made when a component cannot be
+    // copied (NotSupported). Components that hold entities follow to the copies if they say so (ecs::EntityMap).
+    [[nodiscard]] Result<ecs::Entity> copy(const Scene& source, ecs::Entity entity, const math::Transform& place = {},
+                                           std::optional<ecs::Entity> parent = std::nullopt);
+    // copy() of a prefab's root.
+    [[nodiscard]] Result<ecs::Entity> instantiate(const Prefab& prefab, const math::Transform& place = {},
+                                                  std::optional<ecs::Entity> parent = std::nullopt);
     // Destroys the entity and everything below it, children before their parents.
     void destroy(ecs::Entity entity);
 
