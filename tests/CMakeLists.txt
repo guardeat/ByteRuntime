@@ -1,0 +1,42 @@
+bytee_runtime_fetch_doctest()
+
+# One test executable per library, each linking only what it tests; one ctest entry per test file (doctest's
+# source file filter), so ctest reports and runs them separately.
+function(bytee_runtime_add_test_executable name)
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "SOURCES;LIBRARIES")
+    add_executable(${name} main.cpp ${arg_SOURCES})
+    target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(${name} PRIVATE bytee_runtime_doctest ${arg_LIBRARIES})
+    bytee_runtime_configure_target(${name})
+    foreach(source IN LISTS arg_SOURCES)
+        # scene/test_scene.cpp -> <name>.scene.test_scene
+        string(REGEX REPLACE "\\.cpp$" "" stem "${source}")
+        string(REPLACE "/" "." stem "${stem}")
+        get_filename_component(file "${source}" NAME) # alone: compilers write the directories with / or \\
+        add_test(NAME ${name}.${stem} COMMAND ${name} "--source-file=*${file}")
+        # A filter that selects nothing would pass silently.
+        set_tests_properties(${name}.${stem} PROPERTIES FAIL_REGULAR_EXPRESSION "test cases: +0 [|]")
+    endforeach()
+endfunction()
+
+bytee_runtime_add_test_executable(bytee_runtime_base_tests
+    SOURCES test_config.cpp test_config_disabled.cpp test_dependencies.cpp test_error.cpp
+    LIBRARIES bytee::runtime_base bytee::ecs bytee::math
+)
+
+# Death tests: one program runs the case named by its argument, which must abort with the expected report. One ctest
+# entry per case.
+add_executable(bytee_runtime_death_tests death/main.cpp death/assert_failure.cpp)
+target_link_libraries(bytee_runtime_death_tests PRIVATE bytee::runtime_base)
+bytee_runtime_configure_target(bytee_runtime_death_tests)
+
+function(bytee_runtime_add_death_case name expected)
+    add_test(NAME bytee_runtime_death_tests.${name}
+        COMMAND "${CMAKE_COMMAND}" "-DEXECUTABLE=$<TARGET_FILE:bytee_runtime_death_tests>" "-DCASE=${name}"
+                "-DEXPECTED=${expected}" -P "${CMAKE_CURRENT_SOURCE_DIR}/death/expect_abort.cmake"
+    )
+endfunction()
+
+# The assert macro itself (asserts forced on in its source file, so it runs in every preset).
+bytee_runtime_add_death_case(assert_failure
+    "tests[/\\\\]death[/\\\\]assert_failure.cpp:18: in '[^']*assert_failure[^']*'.*condition: slot < count.*message:   slot 7 out of range [[]0, 4[)]")

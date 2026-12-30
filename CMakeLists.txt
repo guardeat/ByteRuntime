@@ -1,0 +1,38 @@
+cmake_minimum_required(VERSION 3.25)
+
+# std::format needs macOS 13.3+ (libc++ availability). Must be set before project().
+if(NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "13.3" CACHE STRING "Minimum macOS version")
+endif()
+
+project(ByteRuntime
+    VERSION 0.1.0
+    DESCRIPTION "Scene, jobs, and connections to physics, animation and rendering (ByteEngine)"
+    LANGUAGES CXX
+)
+
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+
+include(bytee_runtime_options)
+include(bytee_runtime_compiler)
+include(bytee_runtime_dependencies)
+
+if(PROJECT_IS_TOP_LEVEL)
+    if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
+        set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+    endif()
+    set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/bin")
+    bytee_runtime_enable_sanitizers()
+    bytee_runtime_add_format_targets()
+endif()
+
+bytee_runtime_add_bytemath()
+bytee_runtime_add_byteecs()
+
+add_subdirectory(modules/base)
+
+if(BYTEE_RUNTIME_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

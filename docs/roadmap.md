@@ -5,7 +5,7 @@ noise) → one commit.
 
 ## Phase 1 — Core
 - [x] **Step 0 — Rules & design.** `CLAUDE.md`, `docs/architecture.md`, `docs/roadmap.md`.
-- [ ] **Step 1 — Build system.** CMake, presets, warnings as errors, sanitizers, format targets, doctest, ByteECS and
+- [x] **Step 1 — Build system.** CMake, presets, warnings as errors, sanitizers, format targets, doctest, ByteECS and
   ByteMath from siblings or pinned, `config.hpp`, `error.hpp`, CI on Linux, macOS and Windows.
   - 1a: CMake, presets, options, dependencies (siblings, and pinned downloads without them)
   - 1b: `runtime_base`: `BYTEE_RUNTIME_ASSERT`, `Error`, `Result`; unit and death tests

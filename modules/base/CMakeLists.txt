@@ -1,0 +1,11 @@
+# bytee::runtime_base — what every other part uses: the assert macro and errors.
+add_library(bytee_runtime_base STATIC src/error.cpp)
+add_library(bytee::runtime_base ALIAS bytee_runtime_base)
+target_include_directories(bytee_runtime_base PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+target_compile_features(bytee_runtime_base PUBLIC cxx_std_23)
+bytee_runtime_configure_target(bytee_runtime_base)
+if(BYTEE_RUNTIME_ASSERTS STREQUAL "ON")
+    target_compile_definitions(bytee_runtime_base PUBLIC BYTEE_RUNTIME_ENABLE_ASSERTS)
+elseif(BYTEE_RUNTIME_ASSERTS STREQUAL "OFF")
+    target_compile_definitions(bytee_runtime_base PUBLIC BYTEE_RUNTIME_DISABLE_ASSERTS)
+endif()
