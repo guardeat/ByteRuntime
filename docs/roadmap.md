@@ -26,14 +26,15 @@ noise) → one commit.
   pool. TSan tests; benchmark.
 
 ## Phase 2 — Connections
-- [ ] **Step 6 — Physics.** `runtime_physics`: bodies and entities in step, cleanup, blending between steps. Tests on
+- [x] **Step 6 — Physics.** `runtime_physics`: bodies and entities in step, cleanup, blending between steps. Tests on
   `bytee::physics_scripted` and Jolt.
-- [ ] **Step 7 — Animation.** `runtime_anim`: characters placed by entities, root motion, attachments to joints.
+- [x] **Step 7 — Animation.** `runtime_anim`: characters placed by entities, root motion, attachments to joints.
 - [ ] **Step 8 — Rendering.** `runtime_render`, once ByteRender's interface is settled.
 - [ ] **Step 9 — Sample.** A small playable scene using everything.
 
 ## Later
 - `runtime_app`: the main loop, ready-made
+- Physics characters (`physics::CharacterId`) and ragdolls (`anim::PhysicalCharacter`) as components
 - BytePhysics on the program's job pool (Jolt's job system interface)
 - Saving and loading scenes and prefabs (needs a registry of component types: C++23 has no reflection)
 - Skipping unchanged subtrees in `update()`, parallel `update()` (measure first)

@@ -14,4 +14,5 @@ TEST_CASE("make_error formats its message and converts to any Result") {
 TEST_CASE("Every error code has a name") {
     CHECK(runtime::to_string(runtime::ErrorCode::InvalidArgument) == "invalid argument");
     CHECK(runtime::to_string(runtime::ErrorCode::NotSupported) == "not supported");
+    CHECK(runtime::to_string(runtime::ErrorCode::CapacityExceeded) == "capacity exceeded");
 }

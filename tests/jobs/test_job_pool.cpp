@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <limits>
 #include <mutex>
@@ -58,21 +59,24 @@ TEST_CASE("Every index runs exactly once, in the same ranges with any number of 
     }
 }
 
-TEST_CASE("Several threads share a loop, the caller among them") {
+TEST_CASE("Several threads share every loop, the caller among them") {
     JobPool jobs{{.threads = 3}};
-    std::mutex mutex;
-    std::set<std::thread::id> workers;
-    std::atomic<int> arrived = 0;
-    jobs.parallel_for(4, 1, [&](std::size_t, std::size_t) { // returns only if four threads take one range each
-        ++arrived;
-        while (arrived < 4) {
-            std::this_thread::yield();
-        }
-        const std::scoped_lock lock{mutex};
-        workers.insert(std::this_thread::get_id());
-    });
-    CHECK(workers.size() == 4);
-    CHECK(workers.contains(std::this_thread::get_id()));
+    for (int round = 0; round < 3; ++round) {
+        std::mutex mutex;
+        std::set<std::thread::id> workers;
+        std::atomic<int> arrived = 0;
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds{20};
+        jobs.parallel_for(4, 1, [&](std::size_t, std::size_t) { // four threads take one range each, or it takes long
+            ++arrived;
+            while (arrived < 4 && std::chrono::steady_clock::now() < deadline) {
+                std::this_thread::yield();
+            }
+            const std::scoped_lock lock{mutex};
+            workers.insert(std::this_thread::get_id());
+        });
+        REQUIRE(workers.size() == 4);
+        CHECK(workers.contains(std::this_thread::get_id()));
+    }
 }
 
 TEST_CASE("A loop inside a range runs on that thread alone") {

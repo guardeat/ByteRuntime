@@ -1,4 +1,4 @@
-# Dependencies, pinned by SHA-256: ByteECS and ByteMath for the libraries, doctest for the tests.
+# Dependencies, pinned by SHA-256: ByteECS and ByteMath for the libraries, doctest for the tests; BytePhysics and ByteAnimation for their connections.
 
 # Populate directly instead of through a sub-build, whose own cache records absolute paths: after the project directory
 # is moved, `cmake --fresh` is then enough (CMake 3.30+; older versions need the build directory deleted).
@@ -54,6 +54,34 @@ function(bytee_runtime_add_bytemath)
 endfunction()
 
 function(bytee_runtime_add_byteecs)
-    bytee_runtime_add_library(ByteECS bytee::ecs 3c943d6c25e666d6ef62e3208adb5c06a5c299ea
-        63d4076f69d23fd5f3315adc3c2a71843a4006e3025d0297ac0ffdee459dbcc4)
+    bytee_runtime_add_library(ByteECS bytee::ecs 0cf01434ee942ad0d88856538226ba3ccc78200b
+        73905e53bb5a43713bfb61947eec2ed537d330a607998bfb2844c96e0afbc358)
+endfunction()
+
+# Only what ByteRuntime uses is built: no tests or benchmarks of BytePhysics.
+function(bytee_runtime_add_bytephysics)
+    if(TARGET bytee::physics)
+        return()
+    endif()
+    set(BYTEE_PHYSICS_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(BYTEE_PHYSICS_BUILD_BENCHMARKS OFF CACHE BOOL "" FORCE)
+    set(BYTEE_PHYSICS_BUILD_JOLT ${BYTEE_RUNTIME_BUILD_PHYSICS_JOLT} CACHE BOOL "" FORCE)
+    set(BYTEE_PHYSICS_LTO ${BYTEE_RUNTIME_LTO} CACHE BOOL "" FORCE)
+    set(BYTEE_PHYSICS_ASSERTS ${BYTEE_RUNTIME_ASSERTS} CACHE STRING "" FORCE)
+    bytee_runtime_add_library(BytePhysics bytee::physics 1bf2692d26ccf3c282399ca20f419279bf76cf88
+        e9b40c82c160a7cf0d1469bfbad6855a0e03b761a76523e0166de3dd70b2b74f)
+endfunction()
+
+# ByteAnimation's core library alone.
+function(bytee_runtime_add_byteanimation)
+    if(TARGET bytee::anim)
+        return()
+    endif()
+    foreach(part IN ITEMS IMPORTER PHYSICS PHYSICS_JOLT SAMPLES TESTS BENCHMARKS)
+        set(BYTEE_ANIM_BUILD_${part} OFF CACHE BOOL "" FORCE)
+    endforeach()
+    set(BYTEE_ANIM_LTO ${BYTEE_RUNTIME_LTO} CACHE BOOL "" FORCE)
+    set(BYTEE_ANIM_ASSERTS ${BYTEE_RUNTIME_ASSERTS} CACHE STRING "" FORCE)
+    bytee_runtime_add_library(ByteAnimation bytee::anim 1d147a189f542c274f37333d992d52f3636bf659
+        7fc3027ca71ce374b28267bc187fee9eac04e9bd5ec54b91b24aab8bb5712f9e)
 endfunction()

@@ -19,6 +19,13 @@ namespace death = bytee::tests::death;
 constexpr std::array k_cases{
     DeathCase{"assert_failure", death::assert_failure},
     DeathCase{"parallel_for_empty_ranges", death::parallel_for_empty_ranges},
+#ifdef BYTEE_RUNTIME_TEST_PHYSICS
+    DeathCase{"dynamic_body_with_parent", death::dynamic_body_with_parent},
+    DeathCase{"body_without_transform", death::body_without_transform},
+#endif
+#ifdef BYTEE_RUNTIME_TEST_ANIM
+    DeathCase{"attached_to_no_character", death::attached_to_no_character},
+#endif
     DeathCase{"destroy_twice", death::destroy_twice},
     DeathCase{"parent_without_transform", death::parent_without_transform},
     DeathCase{"parent_with_zero_scale", death::parent_with_zero_scale},

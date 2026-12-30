@@ -34,6 +34,27 @@ bytee_runtime_add_test_executable(bytee_runtime_scene_tests
     LIBRARIES bytee::runtime_scene
 )
 
+# The physics connection: exact answers from the scripted implementation, real movement from Jolt.
+if(TARGET bytee::runtime_physics)
+    bytee_runtime_add_test_executable(bytee_runtime_physics_tests
+        SOURCES physics/test_scene_physics.cpp
+        LIBRARIES bytee::runtime_physics bytee::physics_scripted
+    )
+    if(TARGET bytee::physics_jolt)
+        bytee_runtime_add_test_executable(bytee_runtime_physics_jolt_tests
+            SOURCES physics/test_scene_physics_jolt.cpp
+            LIBRARIES bytee::runtime_physics bytee::physics_jolt
+        )
+    endif()
+endif()
+
+if(TARGET bytee::runtime_anim)
+    bytee_runtime_add_test_executable(bytee_runtime_anim_tests
+        SOURCES anim/test_scene_animation.cpp
+        LIBRARIES bytee::runtime_jobs bytee::runtime_anim
+    )
+endif()
+
 # Allocation tests replace the global operator new (allocation/counting_allocator.cpp), so they are a program of their
 # own; the replacement is added outside the per-file ctest entries.
 bytee_runtime_add_test_executable(bytee_runtime_allocation_tests
@@ -41,12 +62,32 @@ bytee_runtime_add_test_executable(bytee_runtime_allocation_tests
     LIBRARIES bytee::runtime_jobs bytee::runtime_scene
 )
 target_sources(bytee_runtime_allocation_tests PRIVATE allocation/counting_allocator.cpp)
+if(TARGET bytee::runtime_physics AND TARGET bytee::runtime_anim)
+    bytee_runtime_add_test_executable(bytee_runtime_connection_allocation_tests
+        SOURCES allocation/test_connection_allocations.cpp
+        LIBRARIES bytee::runtime_physics bytee::physics_scripted bytee::runtime_anim
+    )
+    target_sources(bytee_runtime_connection_allocation_tests PRIVATE allocation/counting_allocator.cpp)
+endif()
 
 # Death tests: one program runs the case named by its argument, which must abort with the expected report. One ctest
 # entry per case.
-add_executable(bytee_runtime_death_tests
-    death/main.cpp death/assert_failure.cpp death/jobs_misuse.cpp death/scene_misuse.cpp)
-target_link_libraries(bytee_runtime_death_tests PRIVATE bytee::runtime_jobs bytee::runtime_scene)
+set(death_sources death/main.cpp death/assert_failure.cpp death/jobs_misuse.cpp death/scene_misuse.cpp)
+set(death_libraries bytee::runtime_jobs)
+set(death_definitions)
+if(TARGET bytee::runtime_physics)
+    list(APPEND death_sources death/physics_misuse.cpp)
+    list(APPEND death_libraries bytee::runtime_physics bytee::physics_scripted)
+    list(APPEND death_definitions BYTEE_RUNTIME_TEST_PHYSICS)
+endif()
+if(TARGET bytee::runtime_anim)
+    list(APPEND death_sources death/animation_misuse.cpp)
+    list(APPEND death_libraries bytee::runtime_anim)
+    list(APPEND death_definitions BYTEE_RUNTIME_TEST_ANIM)
+endif()
+add_executable(bytee_runtime_death_tests ${death_sources})
+target_link_libraries(bytee_runtime_death_tests PRIVATE ${death_libraries} bytee::runtime_scene)
+target_compile_definitions(bytee_runtime_death_tests PRIVATE ${death_definitions})
 bytee_runtime_configure_target(bytee_runtime_death_tests)
 
 function(bytee_runtime_add_death_case name expected)
@@ -68,6 +109,16 @@ if(BYTEE_RUNTIME_ASSERTS STREQUAL "ON" OR (BYTEE_RUNTIME_ASSERTS STREQUAL "AUTO"
         "message:   set_parent: entities 0 and 1 must be alive and have transforms")
     bytee_runtime_add_death_case(parent_with_zero_scale
         "message:   set_parent: a parent with a zero scale cannot keep its child's place")
+    if(TARGET bytee::runtime_physics)
+        bytee_runtime_add_death_case(dynamic_body_with_parent
+            "message:   physics: entity 1 has a dynamic body and a parent")
+        bytee_runtime_add_death_case(body_without_transform
+            "message:   physics: entity 0 has a RigidBody but no transforms")
+    endif()
+    if(TARGET bytee::runtime_anim)
+        bytee_runtime_add_death_case(attached_to_no_character
+            "message:   attachment: the parent of entity 1 has no Animator")
+    endif()
     bytee_runtime_add_death_case(parent_below_child
         "message:   set_parent: entity 0 cannot be below itself [(]new parent: 2[)]")
     bytee_runtime_add_death_case(parent_of_itself

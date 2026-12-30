@@ -34,6 +34,16 @@ add_subdirectory(modules/base)
 add_subdirectory(modules/jobs)
 add_subdirectory(modules/scene)
 
+# The connections, each with its library.
+if(BYTEE_RUNTIME_BUILD_PHYSICS)
+    bytee_runtime_add_bytephysics()
+    add_subdirectory(modules/physics)
+endif()
+if(BYTEE_RUNTIME_BUILD_ANIM)
+    bytee_runtime_add_byteanimation()
+    add_subdirectory(modules/anim)
+endif()
+
 if(BYTEE_RUNTIME_BUILD_BENCHMARKS)
     add_subdirectory(benchmarks)
 endif()

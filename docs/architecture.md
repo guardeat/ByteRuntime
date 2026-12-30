@@ -103,8 +103,8 @@ jobs.parallel_for(bullets.size(), 256, [&](std::size_t begin, std::size_t end) {
 - While a loop runs, another one (inside a range, or from another thread) runs on its caller alone: no deadlock, no
   surprise.
 - One pool per program, passed to whoever uses it. The libraries below do not know it: they accept any object with
-  this `parallel_for` (ByteECS's `parallel_each`; BytePhysics later through Jolt's job system interface, so physics and game
-  stop competing for the same cores).
+  this `parallel_for` (ByteECS's `parallel_each`; BytePhysics later through Jolt's job system interface, so physics and
+  game stop competing for the same cores).
 - What runs in parallel is one system's loop, not several systems at once. Running systems together needs every system to
   declare what it reads and writes; that is added only if loops turn out not to be enough.
 
@@ -117,7 +117,17 @@ Each is its own target, built when its library is available. The user calls them
 | `bytee::runtime_anim` | places characters by their entity, applies root motion, attaches entities to joints |
 | `bytee::runtime_render` | collects what is drawn, with its world transform |
 
+- **Physics** (`ScenePhysics`): a component describes the body (`RigidBody`), the connection makes it, and destroys it when
+  the component or its entity is gone. A description can be copied, so prefabs have bodies; ids of bodies live only in the
+  connection, so no copy can share one.
+- A dynamic body's place is written to the `LocalTransform`; a `LocalTransform` that differs from what was written was
+  moved by the user, and teleports the body. Still one way to move anything.
+- A kinematic body gets the whole frame's movement spread over the frame's steps, so what it pushes sees its real speed.
 - Dynamic bodies must be roots: physics moves them in the world, a parent would move them again (asserted).
+- Constraints made in the physics world are the user's: destroyed before the entities whose bodies they hold.
+- **Animation** (`update_animation()`): the character is a component (`Animator`) and its model stands at the entity. What
+  the character takes out of its pose moves the entity. A `JointAttachment` on a child writes the child's
+  `LocalTransform` from the joint. Characters are independent, so they can be updated on several threads.
 - `runtime_render` waits for the new ByteRender (meshes, materials, lights), designed separately on top of ByteGPU. It
   hands over plain data, so drawing can run on its own thread while the game computes the next frame.
 
@@ -131,7 +141,9 @@ input → game systems → physics (fixed steps) → animation → scene.update(
 ```
 modules/jobs/       include/bytee/runtime/job_pool.hpp, src/
 modules/scene/      include/bytee/runtime/{scene,transform,prefab}.hpp, src/
-modules/physics/  modules/anim/  modules/render/
+modules/physics/    include/bytee/runtime/scene_physics.hpp, src/
+modules/anim/       include/bytee/runtime/scene_animation.hpp, src/
+modules/render/     later
 modules/base/       include/bytee/runtime/{config,error}.hpp (asserts, Result)
 tests/  benchmarks/  samples/  docs/
 ```
@@ -141,5 +153,7 @@ All are static libraries.
 - The hierarchy is tested against a naive model (random create / reparent / destroy, in the world and in the scene,
   including reused indices): same parents, same children, same world transforms after every update.
 - Death tests for cycles and misuse; zero-allocation test for `update()`; benchmarks at 100k entities, flat and deep.
+- The connections: physics against BytePhysics' scripted implementation (exact) and Jolt (real movement); animation
+  against `anim::to_model()`, and on several threads against one.
 - The job pool: every index runs exactly once, for any count, range size and number of threads; nested loops; results
   equal to the single-threaded ones; all of it under TSan.

@@ -12,6 +12,13 @@ void assert_failure();
 // The job pool (jobs_misuse.cpp).
 void parallel_for_empty_ranges();
 
+// The physics connection (physics_misuse.cpp).
+void dynamic_body_with_parent();
+void body_without_transform();
+
+// The animation connection (animation_misuse.cpp).
+void attached_to_no_character();
+
 // The scene (scene_misuse.cpp).
 void destroy_twice();
 void parent_without_transform();

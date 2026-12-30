@@ -15,8 +15,9 @@
 namespace bytee::runtime {
 
 enum class ErrorCode {
-    InvalidArgument, // an impossible description
-    NotSupported,    // possible in general, but not for this (a prefab with a component that cannot be copied)
+    InvalidArgument,  // an impossible description
+    NotSupported,     // possible in general, but not for this (a prefab with a component that cannot be copied)
+    CapacityExceeded, // a fixed capacity is used up (a physics world's bodies)
 };
 
 [[nodiscard]] std::string_view to_string(ErrorCode code) noexcept;
