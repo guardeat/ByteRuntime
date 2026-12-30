@@ -1,0 +1,40 @@
+# ByteRuntime — Roadmap
+
+One step per prompt. Each step: plan → implement → from-scratch build of every preset, tests, benchmarks build (zero
+noise) → one commit.
+
+## Phase 1 — Core
+- [x] **Step 0 — Rules & design.** `CLAUDE.md`, `docs/architecture.md`, `docs/roadmap.md`.
+- [ ] **Step 1 — Build system.** CMake, presets, warnings as errors, sanitizers, format targets, doctest, ByteECS and
+  ByteMath from siblings or pinned, `config.hpp`, `error.hpp`, CI on Linux, macOS and Windows.
+  - 1a: CMake, presets, options, dependencies (siblings, and pinned downloads without them)
+  - 1b: `runtime_base`: `BYTEE_RUNTIME_ASSERT`, `Error`, `Result`; unit and death tests
+  - 1c: CI
+- [ ] **Step 2 — Hierarchy.** `detail::Hierarchy`: links, order, orphans, reused indices. Random test against a naive
+  model.
+  - 2a: links: set, clear, parent, children in order, cycles
+  - 2b: orphans: entities destroyed behind the hierarchy's back, reused indices
+  - 2c: the parents-first order, cached
+- [ ] **Step 3 — Scene & transforms.** `Scene`, `LocalTransform`, `WorldTransform`, `update()`, `flush()`, `destroy()`.
+  Zero-allocation and death tests; benchmark.
+  - 3a: `Scene`: create, destroy, parents, `KeepTransform`, `flush()`
+  - 3b: `update()`, `compute_world_transform()`
+  - 3c: benchmark at 100k entities, flat and deep
+- [ ] **Step 4 — Prefabs.** The copy function in ByteECS (own commit there), `Prefab`, `instantiate()`, entity
+  remapping.
+- [ ] **Step 5 — Jobs.** `JobPool`, `parallel_for`; a parallel `each` in ByteECS (own commit there) that takes any such
+  function. TSan tests; benchmark.
+
+## Phase 2 — Connections
+- [ ] **Step 6 — Physics.** `runtime_physics`: bodies and entities in step, cleanup, blending between steps. Tests on
+  `bytee::physics_scripted` and Jolt.
+- [ ] **Step 7 — Animation.** `runtime_anim`: characters placed by entities, root motion, attachments to joints.
+- [ ] **Step 8 — Rendering.** `runtime_render`, once ByteRender's interface is settled.
+- [ ] **Step 9 — Sample.** A small playable scene using everything.
+
+## Later
+- `runtime_app`: the main loop, ready-made
+- BytePhysics on the program's job pool (Jolt's job system interface)
+- Saving and loading scenes and prefabs (needs a registry of component types: C++23 has no reflection)
+- Skipping unchanged subtrees in `update()`, parallel `update()` (measure first)
+- Running systems at the same time

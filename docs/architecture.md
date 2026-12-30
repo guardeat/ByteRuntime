@@ -1,0 +1,140 @@
+# ByteRuntime — Architecture
+
+## 1. Goals
+- **The missing top**: ByteECS stores entities, BytePhysics moves bodies, ByteAnimation poses characters, ByteRender
+  draws. ByteRuntime is where they meet: what exists, where it is, what belongs to what, and which threads do the work.
+- **Nothing to get wrong**: links and transforms cannot disagree, a stale parent cannot be followed, and destroying
+  something never leaves pieces behind.
+- **Pay for what you use**: every part is its own target with only the dependencies it needs.
+
+One project instead of ByteRuntime + ByteJobs (decided 2026-12-30): both are small and have the same user, the game.
+
+Not goals: a game object class hierarchy, automatic scheduling of systems, scripting, an editor.
+
+## 2. Example
+```cpp
+runtime::Scene level;
+const ecs::Entity tank = level.create({.translation = {4.0f, 0.0f, 0.0f}});
+const ecs::Entity turret = level.create({.translation = {0.0f, 1.2f, 0.0f}}, tank); // child of tank
+level.world().emplace<Health>(tank, 100);                                          // game data: plain ByteECS
+
+// every frame
+level.world().each<runtime::LocalTransform, const Turret>([&](runtime::LocalTransform& local, const Turret& aim) {
+    local.value.rotation = aim.rotation;
+});
+level.update();                                                                    // world transforms are now current
+const math::Transform muzzle = level.world().get<runtime::WorldTransform>(turret).value();
+
+level.destroy(tank);                                                               // the turret goes with it
+```
+
+## 3. Scene
+- `Scene` owns an `ecs::World` and a `detail::Hierarchy`. `world()` gives full access: components, queries, `defer()`.
+- `create(local = {}, parent = none)` makes an entity with `LocalTransform` and `WorldTransform`. Entities made directly
+  in the world (`world().create<...>()`) are fine too: without a `LocalTransform` they simply have no place, and cannot
+  have a parent or children (asserted).
+- Movable, not copyable. A program may have several scenes (a level, a menu, a preview); entities do not cross them.
+- One thread at a time; read-only use from several threads is safe while nobody writes, as in ByteECS.
+
+## 4. Hierarchy
+- **Links live in one place, outside the world**: a table indexed by `Entity::index`, one node per entity that has a
+  parent or children: `{entity, parent, first_child, last_child, previous, next}`. Not components, because:
+  - ByteECS has no destroy hooks. Links stored in components vanish with `world().destroy(parent)` and leave its
+    siblings and children pointing nowhere; links in our table survive and can be cleaned up.
+  - Reparenting does not move the entity to another archetype.
+- API: `set_parent(child, parent, KeepTransform)`, `clear_parent(child, KeepTransform)`, `parent(entity)`
+  (`std::optional`), `children(entity)` (a range, in the order they were added), `is_ancestor(a, b)`.
+  `KeepTransform::World` (default) keeps the entity where it is and changes its local transform;
+  `KeepTransform::Local` keeps the local transform, so the entity jumps to its place under the new parent.
+- Cycles are programmer errors (asserted by walking up from the parent).
+- **A child never outlives its parent.** `Scene::destroy(entity)` destroys the subtree at once, children first. When a
+  parent was destroyed behind the scene's back (`world().destroy()`, `defer().destroy()`), its descendants are orphans:
+  the next `update()` or `flush()` destroys them. `Scene::flush()` is `world().flush()` plus that sweep.
+- Every node remembers its whole `Entity`, not just the index. If an index is reused before the sweep, the generation
+  differs: the old node's children are marked as orphans before the new entity gets the slot.
+
+## 5. Transforms
+- `LocalTransform { math::Transform value; }` — written by the user. `WorldTransform` — written only by the scene;
+  users read `value()`.
+- Both are ByteMath transforms (translation, rotation, scale), not matrices: 40 bytes, cheap to compose and invert, and
+  what physics and animation use. As everywhere in the family, non-uniform scale on a parent drops the shear.
+- `update()`:
+  1. sweep orphans;
+  2. every entity: `WorldTransform = LocalTransform` (one linear pass over the columns; right for roots);
+  3. every node with a parent, parents first: `world = parent.world * local`.
+  The parents-first order is cached and rebuilt only after links changed.
+- Between updates `WorldTransform` holds the last update's value. `compute_world_transform(entity)` walks up the parents
+  and is always current, for the few cases that cannot wait.
+- Everything is recomputed every frame. Skipping what did not move needs change tracking ByteECS does not have; it is
+  added only if the benchmark shows a need (roadmap, Later).
+
+## 6. Prefabs
+- A `Prefab` is a subtree in a small world of its own, built with the same API as a scene:
+  ```cpp
+  runtime::Prefab tank;                                             // its root exists already
+  tank.world().emplace<Health>(tank.root(), 100);
+  const ecs::Entity turret = tank.create({.translation = {0.0f, 1.2f, 0.0f}}, tank.root());
+  tank.world().emplace<Turret>(turret);
+
+  const ecs::Entity enemy = level.instantiate(tank, {.translation = {9.0f, 0.0f, 0.0f}});
+  level.world().get<Health>(enemy).points = 50;                   // instances are ordinary entities
+  ```
+- Instances are copies without a link back: changing the prefab later changes new instances only.
+- Copying needs one addition to ByteECS: create an entity as a copy of one in another world (`ComponentInfo` already
+  knows how to copy). Adding a component that cannot be copied to a prefab is an error of `instantiate()`.
+- Components that hold an `Entity` of the prefab must point to the copy in the instance. A component type says so by
+  providing `void remap_entities(const EntityMap&)`; types that hold an `Entity` without it keep the value.
+
+## 7. Jobs
+```cpp
+runtime::JobPool jobs{{.threads = 7}};                       // plus the calling thread
+jobs.parallel_for(bullets.size(), 256, [&](std::size_t begin, std::size_t end) {
+    for (std::size_t i = begin; i < end; ++i) { bullets[i].fly(seconds); }
+});                                                          // returns when all of it is done
+```
+- `parallel_for(count, range_size, function)` splits a loop into ranges; the caller works too and returns when all are
+  done. No allocation: the loop lives on the caller's stack.
+- **The same result with any number of threads**: ranges depend only on `count` and `range_size`, and each range writes
+  its own data. Zero threads run everything on the caller, which is also how to debug.
+- A `parallel_for` inside a range runs on that thread alone (no deadlock, no surprise).
+- One pool per program, passed to whoever uses it. The libraries below do not know it: they accept any function with
+  this shape (ByteECS for a parallel `each`; BytePhysics later through Jolt's job system interface, so physics and game
+  stop competing for the same cores).
+- What runs in parallel is one system's loop, not several systems at once. Running systems together needs every system to
+  declare what it reads and writes; that is added only if loops turn out not to be enough.
+
+## 8. Connections
+Each is its own target, built when its library is available. The user calls them; they never call each other.
+
+| Target | Does |
+|---|---|
+| `bytee::runtime_physics` | kinematic bodies follow entities before a step, entities follow dynamic bodies after it; destroys the bodies of destroyed entities; blends the last two steps for rendering |
+| `bytee::runtime_anim` | places characters by their entity, applies root motion, attaches entities to joints |
+| `bytee::runtime_render` | collects what is drawn, with its world transform |
+
+- Dynamic bodies must be roots: physics moves them in the world, a parent would move them again (asserted).
+- `runtime_render` waits for the new ByteRender (meshes, materials, lights), designed separately on top of ByteGPU. It
+  hands over plain data, so drawing can run on its own thread while the game computes the next frame.
+
+A frame, in the user's code:
+```
+input → game systems → physics (fixed steps) → animation → scene.update() → collect → draw
+```
+`runtime_app` (later) wraps this loop for programs that want it ready-made; nothing else depends on it.
+
+## 9. Layout
+```
+modules/jobs/       include/bytee/runtime/job_pool.hpp, src/
+modules/scene/      include/bytee/runtime/{scene,transform,prefab}.hpp, src/
+modules/physics/  modules/anim/  modules/render/
+modules/base/       include/bytee/runtime/{config,error}.hpp (asserts, Result)
+tests/  benchmarks/  samples/  docs/
+```
+All are static libraries.
+
+## 10. Testing
+- The hierarchy is tested against a naive model (random create / reparent / destroy, in the world and in the scene,
+  including reused indices): same parents, same children, same world transforms after every update.
+- Death tests for cycles and misuse; zero-allocation test for `update()`; benchmarks at 100k entities, flat and deep.
+- The job pool: every index runs exactly once, for any count, range size and number of threads; nested loops; results
+  equal to the single-threaded ones; all of it under TSan.
