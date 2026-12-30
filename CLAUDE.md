@@ -25,7 +25,7 @@ use and performance — none optional.**
 
 ## Architecture rules (non-negotiable)
 1. **Nothing below depends on ByteRuntime.** ByteMath, ByteECS, BytePhysics, ByteAnimation, ByteGPU and ByteRender stay
-   usable alone. Where they can use several threads they take a function that splits work; ByteRuntime's pool is one.
+   usable alone. Where they can use several threads they take an object that splits loops; ByteRuntime's pool is one.
 2. Layering inside: `runtime_jobs` (no dependency), `runtime_scene` (ByteECS, ByteMath) ← one connection per library
    (`runtime_physics`, `runtime_anim`, `runtime_render`) ← user code. Jobs and scene do not know each other; connections
    never include each other.

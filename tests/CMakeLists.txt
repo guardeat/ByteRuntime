@@ -24,6 +24,11 @@ bytee_runtime_add_test_executable(bytee_runtime_base_tests
     LIBRARIES bytee::runtime_base bytee::ecs bytee::math
 )
 
+bytee_runtime_add_test_executable(bytee_runtime_jobs_tests
+    SOURCES jobs/test_job_pool.cpp
+    LIBRARIES bytee::runtime_jobs bytee::ecs
+)
+
 bytee_runtime_add_test_executable(bytee_runtime_scene_tests
     SOURCES scene/test_copy.cpp scene/test_hierarchy.cpp scene/test_scene.cpp scene/test_update.cpp
     LIBRARIES bytee::runtime_scene
@@ -32,15 +37,16 @@ bytee_runtime_add_test_executable(bytee_runtime_scene_tests
 # Allocation tests replace the global operator new (allocation/counting_allocator.cpp), so they are a program of their
 # own; the replacement is added outside the per-file ctest entries.
 bytee_runtime_add_test_executable(bytee_runtime_allocation_tests
-    SOURCES allocation/test_scene_allocations.cpp
-    LIBRARIES bytee::runtime_scene
+    SOURCES allocation/test_job_allocations.cpp allocation/test_scene_allocations.cpp
+    LIBRARIES bytee::runtime_jobs bytee::runtime_scene
 )
 target_sources(bytee_runtime_allocation_tests PRIVATE allocation/counting_allocator.cpp)
 
 # Death tests: one program runs the case named by its argument, which must abort with the expected report. One ctest
 # entry per case.
-add_executable(bytee_runtime_death_tests death/main.cpp death/assert_failure.cpp death/scene_misuse.cpp)
-target_link_libraries(bytee_runtime_death_tests PRIVATE bytee::runtime_scene)
+add_executable(bytee_runtime_death_tests
+    death/main.cpp death/assert_failure.cpp death/jobs_misuse.cpp death/scene_misuse.cpp)
+target_link_libraries(bytee_runtime_death_tests PRIVATE bytee::runtime_jobs bytee::runtime_scene)
 bytee_runtime_configure_target(bytee_runtime_death_tests)
 
 function(bytee_runtime_add_death_case name expected)
@@ -56,6 +62,7 @@ bytee_runtime_add_death_case(assert_failure
 
 # The libraries' asserts (on in Debug presets, or with BYTEE_RUNTIME_ASSERTS=ON).
 if(BYTEE_RUNTIME_ASSERTS STREQUAL "ON" OR (BYTEE_RUNTIME_ASSERTS STREQUAL "AUTO" AND CMAKE_BUILD_TYPE MATCHES "^(Debug|)$"))
+    bytee_runtime_add_death_case(parallel_for_empty_ranges "message:   parallel_for: ranges of 0 cover nothing")
     bytee_runtime_add_death_case(destroy_twice "message:   destroy: entity [(]0, 1[)] is not alive")
     bytee_runtime_add_death_case(parent_without_transform
         "message:   set_parent: entities 0 and 1 must be alive and have transforms")

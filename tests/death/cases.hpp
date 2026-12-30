@@ -9,6 +9,9 @@ namespace bytee::tests::death {
 // The assert macro itself (assert_failure.cpp).
 void assert_failure();
 
+// The job pool (jobs_misuse.cpp).
+void parallel_for_empty_ranges();
+
 // The scene (scene_misuse.cpp).
 void destroy_twice();
 void parent_without_transform();

@@ -91,7 +91,7 @@ level.destroy(tank);                                                            
 
 ## 7. Jobs
 ```cpp
-runtime::JobPool jobs{{.threads = 7}};                       // plus the calling thread
+runtime::JobPool jobs;                                       // a thread per core, the calling one included
 jobs.parallel_for(bullets.size(), 256, [&](std::size_t begin, std::size_t end) {
     for (std::size_t i = begin; i < end; ++i) { bullets[i].fly(seconds); }
 });                                                          // returns when all of it is done
@@ -100,9 +100,10 @@ jobs.parallel_for(bullets.size(), 256, [&](std::size_t begin, std::size_t end) {
   done. No allocation: the loop lives on the caller's stack.
 - **The same result with any number of threads**: ranges depend only on `count` and `range_size`, and each range writes
   its own data. Zero threads run everything on the caller, which is also how to debug.
-- A `parallel_for` inside a range runs on that thread alone (no deadlock, no surprise).
-- One pool per program, passed to whoever uses it. The libraries below do not know it: they accept any function with
-  this shape (ByteECS for a parallel `each`; BytePhysics later through Jolt's job system interface, so physics and game
+- While a loop runs, another one (inside a range, or from another thread) runs on its caller alone: no deadlock, no
+  surprise.
+- One pool per program, passed to whoever uses it. The libraries below do not know it: they accept any object with
+  this `parallel_for` (ByteECS's `parallel_each`; BytePhysics later through Jolt's job system interface, so physics and game
   stop competing for the same cores).
 - What runs in parallel is one system's loop, not several systems at once. Running systems together needs every system to
   declare what it reads and writes; that is added only if loops turn out not to be enough.

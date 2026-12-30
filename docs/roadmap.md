@@ -22,8 +22,8 @@ noise) → one commit.
   - 3c: benchmark at 100k entities, flat and deep
 - [x] **Step 4 — Prefabs.** The copy function in ByteECS (own commit there), `Scene::copy()`, `Prefab`,
   `instantiate()`, entity remapping.
-- [ ] **Step 5 — Jobs.** `JobPool`, `parallel_for`; a parallel `each` in ByteECS (own commit there) that takes any such
-  function. TSan tests; benchmark.
+- [x] **Step 5 — Jobs.** `JobPool`, `parallel_for`; `parallel_each` in ByteECS (own commit there) that takes any such
+  pool. TSan tests; benchmark.
 
 ## Phase 2 — Connections
 - [ ] **Step 6 — Physics.** `runtime_physics`: bodies and entities in step, cleanup, blending between steps. Tests on

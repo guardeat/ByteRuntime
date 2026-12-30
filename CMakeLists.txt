@@ -31,6 +31,7 @@ bytee_runtime_add_bytemath()
 bytee_runtime_add_byteecs()
 
 add_subdirectory(modules/base)
+add_subdirectory(modules/jobs)
 add_subdirectory(modules/scene)
 
 if(BYTEE_RUNTIME_BUILD_BENCHMARKS)

@@ -2,13 +2,16 @@
 //   bytee_runtime_benchmarks [--quick]   (--quick: 1,000 entities instead of 100,000, for automated runs)
 // Build with the release preset for meaningful numbers.
 
+#include <bytee/runtime/job_pool.hpp>
 #include <bytee/runtime/prefab.hpp>
 #include <bytee/runtime/scene.hpp>
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdio>
+#include <format>
 #include <limits>
 #include <string_view>
 #include <vector>
@@ -60,6 +63,28 @@ void benchmark_shape(std::string_view name, std::size_t count, std::size_t depth
     report(name, count, best_of(20, [&] { scene.update(); }));
 }
 
+// A loop over components, on the calling thread and on the pool.
+void benchmark_jobs(std::size_t count) {
+    struct Spring {
+        float position = 1.0f;
+        float velocity = 0.0f;
+    };
+    const auto swing = [](Spring& spring) {
+        for (int step = 0; step < 20; ++step) {
+            spring.velocity -= std::sin(spring.position) * 0.01f;
+            spring.position += spring.velocity * 0.01f;
+        }
+    };
+    ecs::World world;
+    const std::vector<ecs::Entity> entities = world.bulk().create<Spring>(count);
+    runtime::JobPool jobs;
+    report("each", count, best_of(20, [&] { world.each<Spring>(swing); }));
+    report(std::format("parallel_each, {} threads", jobs.thread_count() + 1), count,
+           best_of(20, [&] { world.parallel_each<Spring>(jobs, 1024, swing); }));
+    std::printf("parallel_for with nothing to do: %.2f us\n",
+                best_of(1000, [&] { jobs.parallel_for(100, 1, [](std::size_t, std::size_t) {}); }) / 1000.0);
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -67,6 +92,7 @@ int main(int argc, char** argv) {
     const std::size_t count = quick ? 1'000 : 100'000;
     std::printf("ByteRuntime benchmarks, %zu entities\n", count);
 
+    benchmark_jobs(count);
     benchmark_shape("update, all roots", count, 1);
     benchmark_shape("update, pairs", count, 2);
     benchmark_shape("update, chains of 10", count, 10);
