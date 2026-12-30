@@ -9,4 +9,8 @@ namespace bytee::tests::death {
 // The assert macro itself (assert_failure.cpp).
 void assert_failure();
 
+// Links between entities (hierarchy_misuse.cpp).
+void parent_below_child();
+void parent_of_itself();
+
 } // namespace bytee::tests::death

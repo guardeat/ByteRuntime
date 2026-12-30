@@ -3,7 +3,7 @@
 What a game is built on, in C++23: the scene (places, parents and children, prefabs), a job pool, and the connections
 to physics, animation and rendering. The top of the ByteEngine family; the libraries below it stay usable alone.
 
-**Early: only the build and the design exist so far.** See the [plan](docs/roadmap.md).
+**Early: only the parent-child links exist so far, not yet the scene.** See the [plan](docs/roadmap.md).
 
 ## Build and test
 ```sh

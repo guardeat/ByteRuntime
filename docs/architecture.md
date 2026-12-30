@@ -37,8 +37,8 @@ level.destroy(tank);                                                            
 - One thread at a time; read-only use from several threads is safe while nobody writes, as in ByteECS.
 
 ## 4. Hierarchy
-- **Links live in one place, outside the world**: a table indexed by `Entity::index`, one node per entity that has a
-  parent or children: `{entity, parent, first_child, last_child, previous, next}`. Not components, because:
+- **Links live in one place, outside the world**: a table indexed by `Entity::index`, one node per entity that has or had
+  a parent or children: `{entity, parent, first_child, last_child, previous, next}`. Not components, because:
   - ByteECS has no destroy hooks. Links stored in components vanish with `world().destroy(parent)` and leave its
     siblings and children pointing nowhere; links in our table survive and can be cleaned up.
   - Reparenting does not move the entity to another archetype.

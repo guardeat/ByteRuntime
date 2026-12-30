@@ -10,7 +10,7 @@ noise) → one commit.
   - 1a: CMake, presets, options, dependencies (siblings, and pinned downloads without them)
   - 1b: `runtime_base`: `BYTEE_RUNTIME_ASSERT`, `Error`, `Result`; unit and death tests
   - 1c: CI
-- [ ] **Step 2 — Hierarchy.** `detail::Hierarchy`: links, order, orphans, reused indices. Random test against a naive
+- [x] **Step 2 — Hierarchy.** `detail::Hierarchy`: links, order, orphans, reused indices. Random test against a naive
   model.
   - 2a: links: set, clear, parent, children in order, cycles
   - 2b: orphans: entities destroyed behind the hierarchy's back, reused indices

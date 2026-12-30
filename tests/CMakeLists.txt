@@ -24,10 +24,15 @@ bytee_runtime_add_test_executable(bytee_runtime_base_tests
     LIBRARIES bytee::runtime_base bytee::ecs bytee::math
 )
 
+bytee_runtime_add_test_executable(bytee_runtime_scene_tests
+    SOURCES scene/test_hierarchy.cpp
+    LIBRARIES bytee::runtime_scene
+)
+
 # Death tests: one program runs the case named by its argument, which must abort with the expected report. One ctest
 # entry per case.
-add_executable(bytee_runtime_death_tests death/main.cpp death/assert_failure.cpp)
-target_link_libraries(bytee_runtime_death_tests PRIVATE bytee::runtime_base)
+add_executable(bytee_runtime_death_tests death/main.cpp death/assert_failure.cpp death/hierarchy_misuse.cpp)
+target_link_libraries(bytee_runtime_death_tests PRIVATE bytee::runtime_scene)
 bytee_runtime_configure_target(bytee_runtime_death_tests)
 
 function(bytee_runtime_add_death_case name expected)
@@ -40,3 +45,11 @@ endfunction()
 # The assert macro itself (asserts forced on in its source file, so it runs in every preset).
 bytee_runtime_add_death_case(assert_failure
     "tests[/\\\\]death[/\\\\]assert_failure.cpp:18: in '[^']*assert_failure[^']*'.*condition: slot < count.*message:   slot 7 out of range [[]0, 4[)]")
+
+# The libraries' asserts (on in Debug presets, or with BYTEE_RUNTIME_ASSERTS=ON).
+if(BYTEE_RUNTIME_ASSERTS STREQUAL "ON" OR (BYTEE_RUNTIME_ASSERTS STREQUAL "AUTO" AND CMAKE_BUILD_TYPE MATCHES "^(Debug|)$"))
+    bytee_runtime_add_death_case(parent_below_child
+        "message:   set_parent: entity 0 cannot be below itself [(]new parent: 2[)]")
+    bytee_runtime_add_death_case(parent_of_itself
+        "message:   set_parent: entity 0 cannot be below itself [(]new parent: 0[)]")
+endif()
