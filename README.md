@@ -3,7 +3,23 @@
 What a game is built on, in C++23: the scene (places, parents and children, prefabs), a job pool, and the connections
 to physics, animation and rendering. The top of the ByteEngine family; the libraries below it stay usable alone.
 
-**Early: only the parent-child links exist so far, not yet the scene.** See the [plan](docs/roadmap.md).
+**Early: the scene works; prefabs, jobs and the connections are still to come.** See the [plan](docs/roadmap.md).
+
+```cpp
+#include <bytee/runtime/scene.hpp>
+
+runtime::Scene level;
+const ecs::Entity tank = level.create({.translation = {4.0f, 0.0f, 0.0f}});
+const ecs::Entity turret = level.create({.translation = {0.0f, 1.2f, 0.0f}}, tank); // child of tank
+level.world().emplace<Health>(tank, 100);                                           // game data: plain ByteECS
+
+level.world().get<runtime::LocalTransform>(tank).value.translation.x += 1.0f;
+level.update();                                                                     // once per frame
+level.world().get<runtime::WorldTransform>(turret).value();                         // moved along
+
+level.destroy(tank);                                                                // and the turret with it
+```
+CMake target: `bytee::runtime_scene`.
 
 ## Build and test
 ```sh

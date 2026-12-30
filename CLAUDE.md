@@ -68,7 +68,8 @@ use and performance — none optional.**
 ## Performance rules
 - No heap allocation, exceptions, RTTI, virtual calls or locks in per-frame calls (`update()`, `parallel_for()`, the
   connections' per-frame functions) once their buffers have grown; the zero-allocation tests check it. Only
-  the job pool may lock, to put its threads to sleep and wake them.
+  the job pool may lock, to put its threads to sleep and wake them. Known exception: a ByteECS query allocates its
+  short list of archetypes, so `update()` does too (the tests check that it is nothing more).
 - Entities without parent and children pay only for a copy in `update()`.
 - Asserts compile out in Release. Release builds use LTO.
 - Measure before and after optimizations that complicate code; keep benchmarks in `benchmarks/`.

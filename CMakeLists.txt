@@ -33,6 +33,10 @@ bytee_runtime_add_byteecs()
 add_subdirectory(modules/base)
 add_subdirectory(modules/scene)
 
+if(BYTEE_RUNTIME_BUILD_BENCHMARKS)
+    add_subdirectory(benchmarks)
+endif()
+
 if(BYTEE_RUNTIME_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)

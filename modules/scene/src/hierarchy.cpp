@@ -48,6 +48,11 @@ bool Hierarchy::is_ancestor(ecs::Entity ancestor, ecs::Entity entity) const noex
     return false;
 }
 
+bool Hierarchy::is_orphan(ecs::Entity entity) const noexcept {
+    const Node* node = find(entity);
+    return node != nullptr && node->orphan;
+}
+
 void Hierarchy::take_subtree(ecs::Entity entity, std::vector<ecs::Entity>& removed) {
     if (find(entity) == nullptr) {
         removed.push_back(entity);

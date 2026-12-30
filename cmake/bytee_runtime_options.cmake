@@ -9,6 +9,7 @@ endif()
 option(BYTEE_RUNTIME_WARNINGS_AS_ERRORS "Treat warnings as errors in ByteRuntime targets" ON)
 option(BYTEE_RUNTIME_LTO "Link-time optimization for Release builds" ${PROJECT_IS_TOP_LEVEL})
 option(BYTEE_RUNTIME_BUILD_TESTS "Build ByteRuntime tests" ${PROJECT_IS_TOP_LEVEL})
+option(BYTEE_RUNTIME_BUILD_BENCHMARKS "Build ByteRuntime micro-benchmarks" ${PROJECT_IS_TOP_LEVEL})
 
 set(BYTEE_RUNTIME_SANITIZE "" CACHE STRING "Sanitizer for top-level builds: address (ASan+UBSan) or thread (TSan)")
 set_property(CACHE BYTEE_RUNTIME_SANITIZE PROPERTY STRINGS "" address thread)

@@ -25,13 +25,21 @@ bytee_runtime_add_test_executable(bytee_runtime_base_tests
 )
 
 bytee_runtime_add_test_executable(bytee_runtime_scene_tests
-    SOURCES scene/test_hierarchy.cpp
+    SOURCES scene/test_hierarchy.cpp scene/test_scene.cpp scene/test_update.cpp
     LIBRARIES bytee::runtime_scene
 )
 
+# Allocation tests replace the global operator new (allocation/counting_allocator.cpp), so they are a program of their
+# own; the replacement is added outside the per-file ctest entries.
+bytee_runtime_add_test_executable(bytee_runtime_allocation_tests
+    SOURCES allocation/test_scene_allocations.cpp
+    LIBRARIES bytee::runtime_scene
+)
+target_sources(bytee_runtime_allocation_tests PRIVATE allocation/counting_allocator.cpp)
+
 # Death tests: one program runs the case named by its argument, which must abort with the expected report. One ctest
 # entry per case.
-add_executable(bytee_runtime_death_tests death/main.cpp death/assert_failure.cpp death/hierarchy_misuse.cpp)
+add_executable(bytee_runtime_death_tests death/main.cpp death/assert_failure.cpp death/scene_misuse.cpp)
 target_link_libraries(bytee_runtime_death_tests PRIVATE bytee::runtime_scene)
 bytee_runtime_configure_target(bytee_runtime_death_tests)
 
@@ -48,8 +56,18 @@ bytee_runtime_add_death_case(assert_failure
 
 # The libraries' asserts (on in Debug presets, or with BYTEE_RUNTIME_ASSERTS=ON).
 if(BYTEE_RUNTIME_ASSERTS STREQUAL "ON" OR (BYTEE_RUNTIME_ASSERTS STREQUAL "AUTO" AND CMAKE_BUILD_TYPE MATCHES "^(Debug|)$"))
+    bytee_runtime_add_death_case(destroy_twice "message:   destroy: entity [(]0, 1[)] is not alive")
+    bytee_runtime_add_death_case(parent_without_transform
+        "message:   set_parent: entities 0 and 1 must be alive and have transforms")
+    bytee_runtime_add_death_case(parent_with_zero_scale
+        "message:   set_parent: a parent with a zero scale cannot keep its child's place")
     bytee_runtime_add_death_case(parent_below_child
         "message:   set_parent: entity 0 cannot be below itself [(]new parent: 2[)]")
     bytee_runtime_add_death_case(parent_of_itself
         "message:   set_parent: entity 0 cannot be below itself [(]new parent: 0[)]")
+endif()
+
+# The benchmarks start and finish (their numbers mean something in release builds only).
+if(TARGET bytee_runtime_benchmarks)
+    add_test(NAME bytee_runtime_benchmarks.quick COMMAND bytee_runtime_benchmarks --quick)
 endif()

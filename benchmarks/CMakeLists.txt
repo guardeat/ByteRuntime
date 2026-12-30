@@ -1,0 +1,3 @@
+add_executable(bytee_runtime_benchmarks main.cpp)
+target_link_libraries(bytee_runtime_benchmarks PRIVATE bytee::runtime_scene)
+bytee_runtime_configure_target(bytee_runtime_benchmarks)

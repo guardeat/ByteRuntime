@@ -54,6 +54,8 @@ public:
     [[nodiscard]] std::optional<ecs::Entity> parent(ecs::Entity entity) const noexcept;
     [[nodiscard]] Children children(ecs::Entity entity) const noexcept; // in the order they were added
     [[nodiscard]] bool is_ancestor(ecs::Entity ancestor, ecs::Entity entity) const noexcept;
+    // Whether its parent was destroyed and another entity took the parent's index (else parent() still names it).
+    [[nodiscard]] bool is_orphan(ecs::Entity entity) const noexcept;
 
     // Forgets `entity` and everything below it, appending all of them to `removed`, parents first. Some may be
     // destroyed already.

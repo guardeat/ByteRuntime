@@ -9,7 +9,10 @@ namespace bytee::tests::death {
 // The assert macro itself (assert_failure.cpp).
 void assert_failure();
 
-// Links between entities (hierarchy_misuse.cpp).
+// The scene (scene_misuse.cpp).
+void destroy_twice();
+void parent_without_transform();
+void parent_with_zero_scale();
 void parent_below_child();
 void parent_of_itself();
 

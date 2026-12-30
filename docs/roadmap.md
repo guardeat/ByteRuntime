@@ -15,7 +15,7 @@ noise) → one commit.
   - 2a: links: set, clear, parent, children in order, cycles
   - 2b: orphans: entities destroyed behind the hierarchy's back, reused indices
   - 2c: the parents-first order, cached
-- [ ] **Step 3 — Scene & transforms.** `Scene`, `LocalTransform`, `WorldTransform`, `update()`, `flush()`, `destroy()`.
+- [x] **Step 3 — Scene & transforms.** `Scene`, `LocalTransform`, `WorldTransform`, `update()`, `flush()`, `destroy()`.
   Zero-allocation and death tests; benchmark.
   - 3a: `Scene`: create, destroy, parents, `KeepTransform`, `flush()`
   - 3b: `update()`, `compute_world_transform()`

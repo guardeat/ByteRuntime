@@ -49,7 +49,8 @@ level.destroy(tank);                                                            
 - Cycles are programmer errors (asserted by walking up from the parent).
 - **A child never outlives its parent.** `Scene::destroy(entity)` destroys the subtree at once, children first. When a
   parent was destroyed behind the scene's back (`world().destroy()`, `defer().destroy()`), its descendants are orphans:
-  the next `update()` or `flush()` destroys them. `Scene::flush()` is `world().flush()` plus that sweep.
+  the next `update()` or `flush()` destroys them. `Scene::flush()` is `world().flush()` plus that sweep. Giving an orphan
+  a parent, or none, before that saves it and what is below it.
 - Every node remembers its whole `Entity`, not just the index. If an index is reused before the sweep, the generation
   differs: the old node's children are marked as orphans before the new entity gets the slot.
 
@@ -65,8 +66,9 @@ level.destroy(tank);                                                            
   The parents-first order is cached and rebuilt only after links changed.
 - Between updates `WorldTransform` holds the last update's value. `compute_world_transform(entity)` walks up the parents
   and is always current, for the few cases that cannot wait.
-- Everything is recomputed every frame. Skipping what did not move needs change tracking ByteECS does not have; it is
-  added only if the benchmark shows a need (roadmap, Later).
+- Everything is recomputed every frame: 100,000 entities take 0.08 ms as roots and 0.76 ms in chains of 100 (M5 Pro,
+  release). Skipping what did not move needs change tracking ByteECS does not have, and is not worth it at this price.
+- An orphan's place, until it is destroyed or saved, is its last world transform: its parent's local transform is gone.
 
 ## 6. Prefabs
 - A `Prefab` is a subtree in a small world of its own, built with the same API as a scene:
