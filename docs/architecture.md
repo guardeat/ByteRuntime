@@ -158,7 +158,8 @@ modules/skinning/   include/bytee/runtime/scene_skinning.hpp, src/
 modules/base/       include/bytee/runtime/{config,error}.hpp (asserts, Result)
 tests/  benchmarks/  samples/  docs/
 ```
-All are static libraries.
+All are static libraries. Samples take their window, GPU and loop from the helpers of ByteRender's samples, compiled from its
+source tree.
 
 ## 10. Testing
 - The hierarchy is tested against a naive model (random create / reparent / destroy, in the world and in the scene,
@@ -167,5 +168,6 @@ All are static libraries.
 - The connections: physics against BytePhysics' scripted implementation (exact) and Jolt (real movement); animation
   against `anim::to_model()`, and on several threads against one.
 - Rendering and skinning: what the filled frame holds, without a GPU; that a frame is drawn right is ByteRender's to test.
+- The sample game is a library without window or GPU, and a test plays it.
 - The job pool: every index runs exactly once, for any count, range size and number of threads; nested loops; results
   equal to the single-threaded ones; all of it under TSan.

@@ -1,5 +1,5 @@
 # Dependencies, pinned by SHA-256: ByteECS and ByteMath for the libraries, BytePhysics, ByteAnimation and ByteRender for
-# their connections, doctest for the tests.
+# their connections, BytePlatform for the samples, doctest for the tests.
 
 # Populate directly instead of through a sub-build, whose own cache records absolute paths: after the project directory
 # is moved, `cmake --fresh` is then enough (CMake 3.30+; older versions need the build directory deleted).
@@ -100,4 +100,15 @@ function(bytee_runtime_add_byterender)
     set(BYTEE_ASSERTS ${BYTEE_RUNTIME_ASSERTS} CACHE STRING "" FORCE)
     bytee_runtime_add_library(ByteRender bytee::render 1029f5f58346c4fb1b43fc3931009d79e40c40f3
         42e025deef9de908fb3b8c0ae8b7da60cb16c572bbee20f7f908f3d860696ffb)
+endfunction()
+
+# Windows and input, on GLFW, for the samples.
+function(bytee_runtime_add_byteplatform)
+    foreach(part IN ITEMS SAMPLES TESTS)
+        set(BYTEE_PLATFORM_BUILD_${part} OFF CACHE BOOL "" FORCE)
+    endforeach()
+    set(BYTEE_PLATFORM_LTO ${BYTEE_RUNTIME_LTO} CACHE BOOL "" FORCE)
+    set(BYTEE_PLATFORM_ASSERTS ${BYTEE_RUNTIME_ASSERTS} CACHE STRING "" FORCE)
+    bytee_runtime_add_library(BytePlatform bytee::platform_glfw 43c3a6053c83573679786725712263750e001b89
+        4a6527e5e81c6e2bf22fc638e2461040c3941f6c78d0ae2d43a9399f38e6dae8)
 endfunction()

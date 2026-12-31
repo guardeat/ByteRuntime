@@ -14,6 +14,9 @@ project(ByteRuntime
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 include(bytee_runtime_options)
+if(APPLE AND BYTEE_RUNTIME_BUILD_SAMPLES)
+    enable_language(OBJCXX) # BytePlatform's macOS part; languages are enabled at top level
+endif()
 include(bytee_runtime_compiler)
 include(bytee_runtime_dependencies)
 
@@ -58,4 +61,8 @@ endif()
 if(BYTEE_RUNTIME_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
+endif()
+
+if(BYTEE_RUNTIME_BUILD_SAMPLES)
+    add_subdirectory(samples)
 endif()

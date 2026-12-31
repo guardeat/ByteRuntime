@@ -57,12 +57,20 @@ renderer.draw(graph, frame, {.camera = camera, .target = window});
 ```sh
 cmake --preset debug && cmake --build --preset debug && ctest --preset debug      # presets: debug release asan tsan
 ```
+
+The sample, from a release build:
+```sh
+cmake --preset release && cmake --build --preset release && ./build/release/bin/01_yard
+```
+[`01_yard`](samples/01_yard) is a small game with everything in it: push the crates off the platform (arrow keys or WASD,
+Space jumps, Escape ends).
+
 Requirements: CMake 3.25+ and a C++23 compiler with `<flat_map>` (Apple Clang 17+, Clang 20+ with libc++, GCC 15+, or a
 recent MSVC). The other ByteEngine libraries ([ByteECS](https://github.com/guardeat/ByteECS),
 [ByteMath](https://github.com/guardeat/ByteMath), [BytePhysics](https://github.com/guardeat/BytePhysics),
 [ByteAnimation](https://github.com/guardeat/ByteAnimation), [ByteRender](https://github.com/guardeat/ByteRender)) are taken
 from directories next to ByteRuntime when they exist, else fetched. ByteRender needs `glslangValidator` (the Vulkan SDK, or
-`brew install glslang`). `-DBYTEE_RUNTIME_BUILD_PHYSICS=OFF`, `..._ANIM=OFF` and `..._RENDER=OFF` leave a connection out.
+`brew install glslang`), and running the sample a Vulkan driver (on macOS MoltenVK, part of the SDK). `-DBYTEE_RUNTIME_BUILD_PHYSICS=OFF`, `..._ANIM=OFF` and `..._RENDER=OFF` leave a connection out.
 
 Moved the directory? Configure once with `cmake --fresh --preset <preset>` (CMake older than 3.30: delete `build/`).
 

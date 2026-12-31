@@ -23,6 +23,7 @@ jobs:
     name: macOS ${{ matrix.preset }}
     steps:
       - uses: actions/checkout@v5
+      - run: brew install glslang
       - run: cmake --preset ${{ matrix.preset }}
       - run: cmake --build --preset ${{ matrix.preset }} --parallel
       - run: ctest --preset ${{ matrix.preset }}
@@ -39,7 +40,10 @@ jobs:
       CXX: g++
     steps:
       - uses: actions/checkout@v5
-      - run: apt-get update && apt-get install -y --no-install-recommends cmake make
+      - run: >-
+          apt-get update && apt-get install -y --no-install-recommends cmake make pkgconf glslang-tools
+          libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libwayland-dev libwayland-bin
+          libxkbcommon-dev wayland-protocols
       - run: cmake --preset ${{ matrix.preset }}
       - run: cmake --build --preset ${{ matrix.preset }} --parallel 4
       - run: ctest --preset ${{ matrix.preset }}
@@ -57,6 +61,13 @@ jobs:
         shell: cmd
     steps:
       - uses: actions/checkout@v5
+      - name: Install the Vulkan SDK (glslangValidator)
+        shell: pwsh
+        run: |
+          curl.exe -fsSLo "$env:RUNNER_TEMP\vulkan_sdk.exe" https://sdk.lunarg.com/sdk/download/1.4.363.0/windows/vulkan_sdk.exe
+          $setup = Start-Process -Wait -PassThru "$env:RUNNER_TEMP\vulkan_sdk.exe" "--root C:\VulkanSDK --accept-licenses --default-answer --confirm-command install"
+          if ($setup.ExitCode -ne 0) { exit $setup.ExitCode }
+          "VULKAN_SDK=C:\VulkanSDK" >> $env:GITHUB_ENV
       - name: Configure, build and test
         run: |
           for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1

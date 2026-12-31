@@ -31,7 +31,7 @@ noise) → one commit.
 - [x] **Step 7 — Animation.** `runtime_anim`: characters placed by entities, root motion, attachments to joints.
 - [x] **Step 8 — Rendering.** `runtime_render`: meshes of entities in a frame, entities as tags. `runtime_skinning`: the
   meshes of animated characters.
-- [ ] **Step 9 — Sample.** A small playable scene using everything.
+- [x] **Step 9 — Sample.** `01_yard`: a small game using everything; also played by a test, without a window.
 
 ## Later
 - Point and spot lights as components, once ByteRender has them
