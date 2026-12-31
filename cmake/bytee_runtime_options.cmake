@@ -12,6 +12,9 @@ option(BYTEE_RUNTIME_BUILD_PHYSICS "Build the connection to BytePhysics (bytee::
 option(BYTEE_RUNTIME_BUILD_PHYSICS_JOLT
     "Build BytePhysics' Jolt implementation and the tests on it (fetches Jolt Physics)" ${PROJECT_IS_TOP_LEVEL})
 option(BYTEE_RUNTIME_BUILD_ANIM "Build the connection to ByteAnimation (bytee::runtime_anim)" ON)
+option(BYTEE_RUNTIME_BUILD_RENDER
+    "Build the connection to ByteRender (bytee::runtime_render, bytee::runtime_skinning; needs glslangValidator)"
+    ${PROJECT_IS_TOP_LEVEL})
 option(BYTEE_RUNTIME_BUILD_TESTS "Build ByteRuntime tests" ${PROJECT_IS_TOP_LEVEL})
 option(BYTEE_RUNTIME_BUILD_BENCHMARKS "Build ByteRuntime micro-benchmarks" ${PROJECT_IS_TOP_LEVEL})
 
@@ -23,7 +26,7 @@ endif()
 
 # Source directories of the ByteEngine libraries: the sibling directory when there is one; empty: the pinned version is
 # fetched (bytee_runtime_add_library).
-foreach(library IN ITEMS ByteECS ByteMath BytePhysics ByteAnimation)
+foreach(library IN ITEMS ByteECS ByteMath BytePhysics ByteAnimation ByteRender)
     string(TOUPPER "${library}" library_upper)
     set(sibling "${PROJECT_SOURCE_DIR}/../${library}")
     if(NOT EXISTS "${sibling}/CMakeLists.txt")

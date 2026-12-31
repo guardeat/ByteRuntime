@@ -19,6 +19,14 @@ void body_without_transform();
 // The animation connection (animation_misuse.cpp).
 void attached_to_no_character();
 
+// The rendering connection (render_misuse.cpp).
+void mesh_without_transform();
+
+// Skinned meshes (skinning_misuse.cpp).
+void skinned_mesh_without_character();
+void skinned_mesh_without_skin();
+void skin_of_another_skeleton();
+
 // The scene (scene_misuse.cpp).
 void destroy_twice();
 void parent_without_transform();

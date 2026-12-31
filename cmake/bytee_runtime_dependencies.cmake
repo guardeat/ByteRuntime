@@ -1,4 +1,5 @@
-# Dependencies, pinned by SHA-256: ByteECS and ByteMath for the libraries, doctest for the tests; BytePhysics and ByteAnimation for their connections.
+# Dependencies, pinned by SHA-256: ByteECS and ByteMath for the libraries, BytePhysics, ByteAnimation and ByteRender for
+# their connections, doctest for the tests.
 
 # Populate directly instead of through a sub-build, whose own cache records absolute paths: after the project directory
 # is moved, `cmake --fresh` is then enough (CMake 3.30+; older versions need the build directory deleted).
@@ -84,4 +85,19 @@ function(bytee_runtime_add_byteanimation)
     set(BYTEE_ANIM_ASSERTS ${BYTEE_RUNTIME_ASSERTS} CACHE STRING "" FORCE)
     bytee_runtime_add_library(ByteAnimation bytee::anim 1d147a189f542c274f37333d992d52f3636bf659
         7fc3027ca71ce374b28267bc187fee9eac04e9bd5ec54b91b24aab8bb5712f9e)
+endfunction()
+
+# Its library alone. It brings ByteGPU, whose shaders are compiled with glslangValidator.
+function(bytee_runtime_add_byterender)
+    if(TARGET bytee::render)
+        return()
+    endif()
+    foreach(part IN ITEMS SAMPLES TESTS BENCHMARKS)
+        set(BYTEE_RENDER_BUILD_${part} OFF CACHE BOOL "" FORCE)
+    endforeach()
+    set(BYTEE_RENDER_LTO ${BYTEE_RUNTIME_LTO} CACHE BOOL "" FORCE)
+    set(BYTEE_LTO ${BYTEE_RUNTIME_LTO} CACHE BOOL "" FORCE)
+    set(BYTEE_ASSERTS ${BYTEE_RUNTIME_ASSERTS} CACHE STRING "" FORCE)
+    bytee_runtime_add_library(ByteRender bytee::render 1029f5f58346c4fb1b43fc3931009d79e40c40f3
+        42e025deef9de908fb3b8c0ae8b7da60cb16c572bbee20f7f908f3d860696ffb)
 endfunction()

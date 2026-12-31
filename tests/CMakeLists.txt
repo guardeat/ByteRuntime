@@ -55,6 +55,20 @@ if(TARGET bytee::runtime_anim)
     )
 endif()
 
+# What the frame holds: no GPU.
+if(TARGET bytee::runtime_render)
+    bytee_runtime_add_test_executable(bytee_runtime_render_tests
+        SOURCES render/test_scene_render.cpp
+        LIBRARIES bytee::runtime_render
+    )
+endif()
+if(TARGET bytee::runtime_skinning)
+    bytee_runtime_add_test_executable(bytee_runtime_skinning_tests
+        SOURCES skinning/test_scene_skinning.cpp
+        LIBRARIES bytee::runtime_skinning
+    )
+endif()
+
 # Allocation tests replace the global operator new (allocation/counting_allocator.cpp), so they are a program of their
 # own; the replacement is added outside the per-file ctest entries.
 bytee_runtime_add_test_executable(bytee_runtime_allocation_tests
@@ -68,6 +82,13 @@ if(TARGET bytee::runtime_physics AND TARGET bytee::runtime_anim)
         LIBRARIES bytee::runtime_physics bytee::physics_scripted bytee::runtime_anim
     )
     target_sources(bytee_runtime_connection_allocation_tests PRIVATE allocation/counting_allocator.cpp)
+endif()
+if(TARGET bytee::runtime_skinning)
+    bytee_runtime_add_test_executable(bytee_runtime_render_allocation_tests
+        SOURCES allocation/test_render_allocations.cpp
+        LIBRARIES bytee::runtime_skinning
+    )
+    target_sources(bytee_runtime_render_allocation_tests PRIVATE allocation/counting_allocator.cpp)
 endif()
 
 # Death tests: one program runs the case named by its argument, which must abort with the expected report. One ctest
@@ -85,8 +106,22 @@ if(TARGET bytee::runtime_anim)
     list(APPEND death_libraries bytee::runtime_anim)
     list(APPEND death_definitions BYTEE_RUNTIME_TEST_ANIM)
 endif()
+if(TARGET bytee::runtime_render)
+    list(APPEND death_sources death/render_misuse.cpp)
+    list(APPEND death_libraries bytee::runtime_render)
+    list(APPEND death_definitions BYTEE_RUNTIME_TEST_RENDER)
+endif()
+if(TARGET bytee::runtime_skinning)
+    list(APPEND death_sources death/skinning_misuse.cpp)
+    # It brings these; named twice, the linker warns.
+    list(REMOVE_ITEM death_libraries bytee::runtime_anim bytee::runtime_render)
+    list(APPEND death_libraries bytee::runtime_skinning)
+    list(APPEND death_definitions BYTEE_RUNTIME_TEST_SKINNING)
+else()
+    list(APPEND death_libraries bytee::runtime_scene)
+endif()
 add_executable(bytee_runtime_death_tests ${death_sources})
-target_link_libraries(bytee_runtime_death_tests PRIVATE ${death_libraries} bytee::runtime_scene)
+target_link_libraries(bytee_runtime_death_tests PRIVATE ${death_libraries})
 target_compile_definitions(bytee_runtime_death_tests PRIVATE ${death_definitions})
 bytee_runtime_configure_target(bytee_runtime_death_tests)
 
@@ -118,6 +153,17 @@ if(BYTEE_RUNTIME_ASSERTS STREQUAL "ON" OR (BYTEE_RUNTIME_ASSERTS STREQUAL "AUTO"
     if(TARGET bytee::runtime_anim)
         bytee_runtime_add_death_case(attached_to_no_character
             "message:   attachment: the parent of entity 1 has no Animator")
+    endif()
+    if(TARGET bytee::runtime_render)
+        bytee_runtime_add_death_case(mesh_without_transform
+            "message:   add_meshes: an entity has a MeshInstance but no transforms")
+    endif()
+    if(TARGET bytee::runtime_skinning)
+        bytee_runtime_add_death_case(skinned_mesh_without_character
+            "message:   skinned mesh: neither entity 1 nor its parent has an Animator")
+        bytee_runtime_add_death_case(skinned_mesh_without_skin "message:   skinned mesh: entity 0 has no skin")
+        bytee_runtime_add_death_case(skin_of_another_skeleton
+            "message:   skinned mesh: its skin has joint 1, the skeleton only 1")
     endif()
     bytee_runtime_add_death_case(parent_below_child
         "message:   set_parent: entity 0 cannot be below itself [(]new parent: 2[)]")

@@ -29,10 +29,12 @@ noise) → one commit.
 - [x] **Step 6 — Physics.** `runtime_physics`: bodies and entities in step, cleanup, blending between steps. Tests on
   `bytee::physics_scripted` and Jolt.
 - [x] **Step 7 — Animation.** `runtime_anim`: characters placed by entities, root motion, attachments to joints.
-- [ ] **Step 8 — Rendering.** `runtime_render`, once ByteRender's interface is settled.
+- [x] **Step 8 — Rendering.** `runtime_render`: meshes of entities in a frame, entities as tags. `runtime_skinning`: the
+  meshes of animated characters.
 - [ ] **Step 9 — Sample.** A small playable scene using everything.
 
 ## Later
+- Point and spot lights as components, once ByteRender has them
 - `runtime_app`: the main loop, ready-made
 - Physics characters (`physics::CharacterId`) and ragdolls (`anim::PhysicalCharacter`) as components
 - BytePhysics on the program's job pool (Jolt's job system interface)

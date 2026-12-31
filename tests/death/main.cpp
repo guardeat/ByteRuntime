@@ -26,6 +26,14 @@ constexpr std::array k_cases{
 #ifdef BYTEE_RUNTIME_TEST_ANIM
     DeathCase{"attached_to_no_character", death::attached_to_no_character},
 #endif
+#ifdef BYTEE_RUNTIME_TEST_RENDER
+    DeathCase{"mesh_without_transform", death::mesh_without_transform},
+#endif
+#ifdef BYTEE_RUNTIME_TEST_SKINNING
+    DeathCase{"skinned_mesh_without_character", death::skinned_mesh_without_character},
+    DeathCase{"skinned_mesh_without_skin", death::skinned_mesh_without_skin},
+    DeathCase{"skin_of_another_skeleton", death::skin_of_another_skeleton},
+#endif
     DeathCase{"destroy_twice", death::destroy_twice},
     DeathCase{"parent_without_transform", death::parent_without_transform},
     DeathCase{"parent_with_zero_scale", death::parent_with_zero_scale},

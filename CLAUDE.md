@@ -28,7 +28,7 @@ use and performance — none optional.**
    usable alone. Where they can use several threads they take an object that splits loops; ByteRuntime's pool is one.
 2. Layering inside: `runtime_jobs` (no dependency), `runtime_scene` (ByteECS, ByteMath) ← one connection per library
    (`runtime_physics`, `runtime_anim`, `runtime_render`) ← user code. Jobs and scene do not know each other; connections
-   never include each other.
+   never include each other. What joins two libraries is a target above both connections (`runtime_skinning`).
 3. **Game data stays in components.** ByteRuntime adds no entity classes, no scripts and no update callbacks: game code is
    systems over `scene.world()`.
 4. **One truth per fact.** Links live only in the scene's hierarchy; a place is written only through `LocalTransform`;

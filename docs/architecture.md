@@ -109,13 +109,15 @@ jobs.parallel_for(bullets.size(), 256, [&](std::size_t begin, std::size_t end) {
   declare what it reads and writes; that is added only if loops turn out not to be enough.
 
 ## 8. Connections
-Each is its own target, built when its library is available. The user calls them; they never call each other.
+Each is its own target, built when its library is available. The user calls them; they never call each other. What needs
+two of them is a target above both: `runtime_skinning`.
 
 | Target | Does |
 |---|---|
 | `bytee::runtime_physics` | kinematic bodies follow entities before a step, entities follow dynamic bodies after it; destroys the bodies of destroyed entities; blends the last two steps for rendering |
 | `bytee::runtime_anim` | places characters by their entity, applies root motion, attaches entities to joints |
-| `bytee::runtime_render` | collects what is drawn, with its world transform |
+| `bytee::runtime_render` | fills a frame with what is seen, at its world transform |
+| `bytee::runtime_skinning` | adds the meshes of animated characters, in their poses |
 
 - **Physics** (`ScenePhysics`): a component describes the body (`RigidBody`), the connection makes it, and destroys it when
   the component or its entity is gone. A description can be copied, so prefabs have bodies; ids of bodies live only in the
@@ -128,12 +130,20 @@ Each is its own target, built when its library is available. The user calls them
 - **Animation** (`update_animation()`): the character is a component (`Animator`) and its model stands at the entity. What
   the character takes out of its pose moves the entity. A `JointAttachment` on a child writes the child's
   `LocalTransform` from the joint. Characters are independent, so they can be updated on several threads.
-- `runtime_render` waits for the new ByteRender (meshes, materials, lights), designed separately on top of ByteGPU. It
-  hands over plain data, so drawing can run on its own thread while the game computes the next frame.
+- **Rendering** (`add_meshes()`): a `MeshInstance` names a mesh and a material; the function adds one object per component
+  to a `render::Frame`. The frame is the user's: sun, sky, camera and debug lines are set on it directly, they need no
+  entities. It is a copy of what is seen, so it can be drawn on another thread while the game computes the next one.
+- Every object carries its entity as the tag: `render::explain()` can be asked about an entity, and the renderer's
+  report names one (`to_tag()`, `entity_of()`).
+- What never moves is better a static group of ByteRender (`Assets::add_static_group()`) than thousands of entities.
+- **Skinning** (`SceneSkinning`): a `SkinnedMesh` on the character's entity, or on a child for each further mesh, and a
+  `Skin` that says which joint of the skeleton each joint of the mesh is. Joint matrices are computed as matrices, not
+  transforms, so uneven scales are exact. Neither animation nor rendering knows this target.
+- Point and spot lights as components follow once ByteRender has them (its Step 11).
 
 A frame, in the user's code:
 ```
-input → game systems → physics (fixed steps) → animation → scene.update() → collect → draw
+input → game systems → physics (fixed steps) → animation → scene.update() → fill the frame → draw
 ```
 `runtime_app` (later) wraps this loop for programs that want it ready-made; nothing else depends on it.
 
@@ -143,7 +153,8 @@ modules/jobs/       include/bytee/runtime/job_pool.hpp, src/
 modules/scene/      include/bytee/runtime/{scene,transform,prefab}.hpp, src/
 modules/physics/    include/bytee/runtime/scene_physics.hpp, src/
 modules/anim/       include/bytee/runtime/scene_animation.hpp, src/
-modules/render/     later
+modules/render/     include/bytee/runtime/scene_render.hpp, src/
+modules/skinning/   include/bytee/runtime/scene_skinning.hpp, src/
 modules/base/       include/bytee/runtime/{config,error}.hpp (asserts, Result)
 tests/  benchmarks/  samples/  docs/
 ```
@@ -155,5 +166,6 @@ All are static libraries.
 - Death tests for cycles and misuse; zero-allocation test for `update()`; benchmarks at 100k entities, flat and deep.
 - The connections: physics against BytePhysics' scripted implementation (exact) and Jolt (real movement); animation
   against `anim::to_model()`, and on several threads against one.
+- Rendering and skinning: what the filled frame holds, without a GPU; that a frame is drawn right is ByteRender's to test.
 - The job pool: every index runs exactly once, for any count, range size and number of threads; nested loops; results
   equal to the single-threaded ones; all of it under TSan.
