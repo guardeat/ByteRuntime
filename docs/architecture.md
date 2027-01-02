@@ -103,8 +103,8 @@ jobs.parallel_for(bullets.size(), 256, [&](std::size_t begin, std::size_t end) {
 - While a loop runs, another one (inside a range, or from another thread) runs on its caller alone: no deadlock, no
   surprise.
 - One pool per program, passed to whoever uses it. The libraries below do not know it: they accept any object with
-  this `parallel_for` (ByteECS's `parallel_each`; BytePhysics later through Jolt's job system interface, so physics and
-  game stop competing for the same cores).
+  this `parallel_for` (ByteECS's `parallel_each`, BytePhysics's `World::step(seconds, jobs)`), so physics and game take
+  turns on the same threads. Any pool with that function can stand in for `JobPool`.
 - What runs in parallel is one system's loop, not several systems at once. Running systems together needs every system to
   declare what it reads and writes; that is added only if loops turn out not to be enough.
 
@@ -127,6 +127,8 @@ two of them is a target above both: `runtime_skinning`.
 - A kinematic body gets the whole frame's movement spread over the frame's steps, so what it pushes sees its real speed.
 - Dynamic bodies must be roots: physics moves them in the world, a parent would move them again (asserted).
 - Constraints made in the physics world are the user's: destroyed before the entities whose bodies they hold.
+- `update(scene, seconds, jobs)` shares the work of the steps with the job pool, up to
+  `physics::WorldDesc::threads` of its threads (4) and none when few bodies move; bodies move the same without it.
 - **Animation** (`update_animation()`): the character is a component (`Animator`) and its model stands at the entity. What
   the character takes out of its pose moves the entity. A `JointAttachment` on a child writes the child's
   `LocalTransform` from the joint. Characters are independent, so they can be updated on several threads.
@@ -164,7 +166,8 @@ source tree.
 ## 10. Testing
 - The hierarchy is tested against a naive model (random create / reparent / destroy, in the world and in the scene,
   including reused indices): same parents, same children, same world transforms after every update.
-- Death tests for cycles and misuse; zero-allocation test for `update()`; benchmarks at 100k entities, flat and deep.
+- Death tests for cycles and misuse; zero-allocation test for `update()`; benchmarks at 100k entities, flat and deep,
+  and at 10,000 falling boxes on one thread and on the job pool.
 - The connections: physics against BytePhysics' scripted implementation (exact) and Jolt (real movement); animation
   against `anim::to_model()`, and on several threads against one.
 - Rendering and skinning: what the filled frame holds, without a GPU; that a frame is drawn right is ByteRender's to test.

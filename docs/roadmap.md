@@ -32,12 +32,13 @@ noise) → one commit.
 - [x] **Step 8 — Rendering.** `runtime_render`: meshes of entities in a frame, entities as tags. `runtime_skinning`: the
   meshes of animated characters.
 - [x] **Step 9 — Sample.** `01_yard`: a small game using everything; also played by a test, without a window.
+- [x] **Step 10 — Physics on the job pool.** `ScenePhysics::update(scene, seconds, jobs)` on BytePhysics's
+  `step(seconds, jobs)`; a physics-heavy benchmark.
 
 ## Later
 - Point and spot lights as components, once ByteRender has them
 - `runtime_app`: the main loop, ready-made
 - Physics characters (`physics::CharacterId`) and ragdolls (`anim::PhysicalCharacter`) as components
-- BytePhysics on the program's job pool (Jolt's job system interface)
 - Saving and loading scenes and prefabs (needs a registry of component types: C++23 has no reflection)
 - Skipping unchanged subtrees in `update()`, parallel `update()` (measure first)
 - Running systems at the same time

@@ -157,7 +157,7 @@ void Game::update(const Controls& controls, float seconds) {
 void Game::advance(const Controls& controls, float seconds) {
     move_player(controls, seconds);
     turn_sweeper(seconds);
-    must(physics_.update(scene_, seconds));
+    must(physics_.update(scene_, seconds, jobs_));
     collect_fallen();
     update_crowd(seconds);
     runtime::update_animation(scene_, seconds, jobs_);

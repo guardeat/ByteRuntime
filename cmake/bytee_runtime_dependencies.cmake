@@ -69,8 +69,8 @@ function(bytee_runtime_add_bytephysics)
     set(BYTEE_PHYSICS_BUILD_JOLT ${BYTEE_RUNTIME_BUILD_PHYSICS_JOLT} CACHE BOOL "" FORCE)
     set(BYTEE_PHYSICS_LTO ${BYTEE_RUNTIME_LTO} CACHE BOOL "" FORCE)
     set(BYTEE_PHYSICS_ASSERTS ${BYTEE_RUNTIME_ASSERTS} CACHE STRING "" FORCE)
-    bytee_runtime_add_library(BytePhysics bytee::physics 7abbc558b92b82b268c606f97f6a061a065257d1
-        6db6e513bd22133aefced32efb70e16a3de2aa44afbd0c903972de7cd147bc9a)
+    bytee_runtime_add_library(BytePhysics bytee::physics 32bdb56900e401af7b75a51759f8d3ddec5fedec
+        919d9ea5896d4c789664fffc85940c8a3a6e511dd2d631eacaea2db7a19f0eb4)
 endfunction()
 
 # ByteAnimation's core library alone.

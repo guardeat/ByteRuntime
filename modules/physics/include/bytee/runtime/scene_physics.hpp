@@ -7,7 +7,7 @@
 //   level.world().emplace<runtime::RigidBody>(ball, physics::BodyDesc{.shape = physics::Sphere{.radius = 0.1f}});
 //
 //   // every frame:
-//   if (auto steps = physics.update(level, seconds); !steps) { ... } // the ball falls
+//   if (auto steps = physics.update(level, seconds, jobs); !steps) { ... } // the ball falls; jobs: a JobPool, or none
 //   level.update();
 //
 //   physics.world().add_impulse(*physics.body(ball), {0.0f, 0.0f, 2.0f});
@@ -21,6 +21,7 @@
 #include <bytee/ecs/entity.hpp>
 #include <bytee/math/transform.hpp>
 #include <bytee/physics/fixed_stepper.hpp>
+#include <bytee/physics/parallel_for.hpp>
 #include <bytee/physics/world.hpp>
 #include <bytee/runtime/error.hpp>
 #include <bytee/runtime/scene.hpp>
@@ -78,9 +79,11 @@ public:
     //
     // `before_step(dt)` is for work per step (forces, characters), `after_step(dt)` for the step's contacts. Both may
     // change anything; entities they give a RigidBody get their body in the next update().
+    //
+    // `parallel_for`: threads the steps share their work with; pass a JobPool as it is.
     template <std::invocable<float> BeforeStep_, std::invocable<float> AfterStep_>
     [[nodiscard]] Result<std::uint32_t> update(Scene& scene, float seconds, BeforeStep_&& before_step,
-                                               AfterStep_&& after_step) {
+                                               AfterStep_&& after_step, const physics::ParallelFor& parallel_for = {}) {
         remove_bodies(scene);
         if (const Result<void> added = add_bodies(scene); !added) {
             return std::unexpected{added.error()};
@@ -89,7 +92,7 @@ public:
         const std::uint32_t steps = stepper_.advance(seconds, [&](float dt) {
             before_step(dt);
             begin_step(scene, dt * static_cast<float>(steps_left));
-            world_.step(dt);
+            world_.step(dt, parallel_for);
             end_step();
             after_step(dt);
             steps_left = steps_left > 1 ? steps_left - 1 : 1;
@@ -97,8 +100,9 @@ public:
         show(scene);
         return steps;
     }
-    [[nodiscard]] Result<std::uint32_t> update(Scene& scene, float seconds) {
-        return update(scene, seconds, [](float) {}, [](float) {});
+    [[nodiscard]] Result<std::uint32_t> update(Scene& scene, float seconds,
+                                               const physics::ParallelFor& parallel_for = {}) {
+        return update(scene, seconds, [](float) {}, [](float) {}, parallel_for);
     }
 
 private:

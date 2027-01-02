@@ -2,37 +2,24 @@
 //   bytee_runtime_benchmarks [--quick]   (--quick: 1,000 entities instead of 100,000, for automated runs)
 // Build with the release preset for meaningful numbers.
 
+#include "best_of.hpp"
+
 #include <bytee/runtime/job_pool.hpp>
 #include <bytee/runtime/prefab.hpp>
 #include <bytee/runtime/scene.hpp>
 
-#include <algorithm>
-#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
 #include <format>
-#include <limits>
 #include <string_view>
 #include <vector>
 
 namespace ecs = bytee::ecs;
 namespace runtime = bytee::runtime;
+using bytee::benchmarks::best_of;
 
 namespace {
-
-// Best of several runs, in nanoseconds.
-template <class Function_>
-double best_of(int runs, Function_&& function) {
-    double best = std::numeric_limits<double>::max();
-    for (int run = 0; run < runs; ++run) {
-        const auto start = std::chrono::steady_clock::now();
-        function();
-        const std::chrono::duration<double, std::nano> elapsed = std::chrono::steady_clock::now() - start;
-        best = std::min(best, elapsed.count());
-    }
-    return best;
-}
 
 void report(std::string_view name, std::size_t count, double nanoseconds) {
     std::printf("%-44.*s %8.2f ns/entity %8.3f ms\n", static_cast<int>(name.size()), name.data(),

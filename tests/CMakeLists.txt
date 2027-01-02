@@ -43,7 +43,7 @@ if(TARGET bytee::runtime_physics)
     if(TARGET bytee::physics_jolt)
         bytee_runtime_add_test_executable(bytee_runtime_physics_jolt_tests
             SOURCES physics/test_scene_physics_jolt.cpp
-            LIBRARIES bytee::runtime_physics bytee::physics_jolt
+            LIBRARIES bytee::runtime_jobs bytee::runtime_physics bytee::physics_jolt
         )
     endif()
 endif()
@@ -174,4 +174,7 @@ endif()
 # The benchmarks start and finish (their numbers mean something in release builds only).
 if(TARGET bytee_runtime_benchmarks)
     add_test(NAME bytee_runtime_benchmarks.quick COMMAND bytee_runtime_benchmarks --quick)
+endif()
+if(TARGET bytee_runtime_physics_benchmarks)
+    add_test(NAME bytee_runtime_physics_benchmarks.quick COMMAND bytee_runtime_physics_benchmarks --quick)
 endif()
