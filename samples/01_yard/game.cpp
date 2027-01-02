@@ -2,6 +2,7 @@
 
 #include "must.hpp"
 
+#include <bytee/runtime/light.hpp>
 #include <bytee/runtime/scene_animation.hpp>
 #include <bytee/runtime/scene_render.hpp>
 #include <bytee/runtime/transform.hpp>
@@ -114,6 +115,8 @@ void Game::build_player() {
         lamp, *robot_.skeleton.find_joint("right_hand"),
         math::Transform{.translation = {0.0f, -0.15f, 0.0f}, .scale = cube(0.16f)});
     scene_.world().emplace<MeshInstance>(lamp, looks_.box, looks_.glow);
+    scene_.world().emplace<runtime::PointLight>(
+        lamp, runtime::PointLight{.color = {1.0f, 0.75f, 0.35f}, .intensity = 0.6f, .range = 5.0f});
 }
 
 void Game::build_crowd() {
@@ -228,6 +231,7 @@ render::Camera Game::show(render::Frame& frame) {
     frame.sun = render::Sun{.direction = {-0.5f, -0.8f, -0.45f}, .shadow_distance = 45.0f};
     runtime::add_meshes(scene_, frame);
     skinning_.add_meshes(scene_, frame);
+    runtime::add_lights(scene_, frame);
     // It leans after the player, but never follows them down.
     const math::Vec3 player = player_position();
     const math::Vec3 target{0.3f * player.x, 0.0f, 0.3f * player.z - 0.5f};

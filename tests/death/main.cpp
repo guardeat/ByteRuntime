@@ -27,6 +27,7 @@ constexpr std::array k_cases{
     DeathCase{"attached_to_no_character", death::attached_to_no_character},
 #endif
 #ifdef BYTEE_RUNTIME_TEST_RENDER
+    DeathCase{"light_without_transform", death::light_without_transform},
     DeathCase{"mesh_without_transform", death::mesh_without_transform},
 #endif
 #ifdef BYTEE_RUNTIME_TEST_SKINNING

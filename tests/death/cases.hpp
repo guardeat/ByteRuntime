@@ -20,6 +20,7 @@ void body_without_transform();
 void attached_to_no_character();
 
 // The rendering connection (render_misuse.cpp).
+void light_without_transform();
 void mesh_without_transform();
 
 // Skinned meshes (skinning_misuse.cpp).

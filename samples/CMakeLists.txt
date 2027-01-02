@@ -6,7 +6,8 @@ get_target_property(platform_dir bytee_platform SOURCE_DIR)
 set(render_common "${render_dir}/../../samples/common")
 
 add_library(bytee_runtime_sample_common STATIC
-    "${render_common}/sample.cpp" "${render_common}/sample_device.cpp" "${render_common}/screenshot.cpp"
+    "${render_common}/sample.cpp" "${render_common}/sample_device.cpp" "${render_common}/sample_window.cpp"
+    "${render_common}/screenshot.cpp"
 )
 target_include_directories(bytee_runtime_sample_common
     PUBLIC "${render_common}"

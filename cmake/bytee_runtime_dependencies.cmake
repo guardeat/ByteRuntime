@@ -83,8 +83,8 @@ function(bytee_runtime_add_byteanimation)
     endforeach()
     set(BYTEE_ANIM_LTO ${BYTEE_RUNTIME_LTO} CACHE BOOL "" FORCE)
     set(BYTEE_ANIM_ASSERTS ${BYTEE_RUNTIME_ASSERTS} CACHE STRING "" FORCE)
-    bytee_runtime_add_library(ByteAnimation bytee::anim 1d147a189f542c274f37333d992d52f3636bf659
-        7fc3027ca71ce374b28267bc187fee9eac04e9bd5ec54b91b24aab8bb5712f9e)
+    bytee_runtime_add_library(ByteAnimation bytee::anim db46828e8044893d68d7d6ab653c950ddf820a42
+        bf172fa6281a40dee377da8ea9240019c0e479c8187a00e09c5ed5aad2c85049)
 endfunction()
 
 # Its library alone. It brings ByteGPU, whose shaders are compiled with glslangValidator.
@@ -92,14 +92,14 @@ function(bytee_runtime_add_byterender)
     if(TARGET bytee::render)
         return()
     endif()
-    foreach(part IN ITEMS SAMPLES TESTS BENCHMARKS)
+    foreach(part IN ITEMS GLTF SAMPLES TESTS BENCHMARKS)
         set(BYTEE_RENDER_BUILD_${part} OFF CACHE BOOL "" FORCE)
     endforeach()
     set(BYTEE_RENDER_LTO ${BYTEE_RUNTIME_LTO} CACHE BOOL "" FORCE)
     set(BYTEE_LTO ${BYTEE_RUNTIME_LTO} CACHE BOOL "" FORCE)
     set(BYTEE_ASSERTS ${BYTEE_RUNTIME_ASSERTS} CACHE STRING "" FORCE)
-    bytee_runtime_add_library(ByteRender bytee::render 1029f5f58346c4fb1b43fc3931009d79e40c40f3
-        42e025deef9de908fb3b8c0ae8b7da60cb16c572bbee20f7f908f3d860696ffb)
+    bytee_runtime_add_library(ByteRender bytee::render 4348216be9eed6e410408a87b59f87db66f1027a
+        3571af01b9a90143be56d7a3f3e14b30d789123fc46b239113e82f3a94592f18)
 endfunction()
 
 # Windows and input, on GLFW, for the samples.

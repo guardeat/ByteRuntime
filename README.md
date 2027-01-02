@@ -40,6 +40,7 @@ level.update();
 frame.clear();
 frame.sun = render::Sun{};
 runtime::add_meshes(level, frame);
+runtime::add_lights(level, frame);
 skinning.add_meshes(level, frame);                                 // a runtime::SceneSkinning
 renderer.draw(graph, frame, {.camera = camera, .target = window});
 ```

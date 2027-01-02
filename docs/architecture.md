@@ -137,11 +137,13 @@ two of them is a target above both: `runtime_skinning`.
   entities. It is a copy of what is seen, so it can be drawn on another thread while the game computes the next one.
 - Every object carries its entity as the tag: `render::explain()` can be asked about an entity, and the renderer's
   report names one (`to_tag()`, `entity_of()`).
+- **Lights** (`add_lights()`): a `PointLight` or `SpotLight` shines from its entity; a spot light along its -Z, like
+  cameras and glTF's lights. The component has no place of its own, so there is one way to move a light, too.
+- Culling and sorting take the job pool as well: `renderer.draw(graph, frame, view, jobs)`.
 - What never moves is better a static group of ByteRender (`Assets::add_static_group()`) than thousands of entities.
 - **Skinning** (`SceneSkinning`): a `SkinnedMesh` on the character's entity, or on a child for each further mesh, and a
   `Skin` that says which joint of the skeleton each joint of the mesh is. Joint matrices are computed as matrices, not
   transforms, so uneven scales are exact. Neither animation nor rendering knows this target.
-- Point and spot lights as components follow once ByteRender has them (its Step 11).
 
 A frame, in the user's code:
 ```

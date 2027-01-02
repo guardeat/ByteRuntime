@@ -58,7 +58,7 @@ endif()
 # What the frame holds: no GPU.
 if(TARGET bytee::runtime_render)
     bytee_runtime_add_test_executable(bytee_runtime_render_tests
-        SOURCES render/test_scene_render.cpp
+        SOURCES render/test_light.cpp render/test_scene_render.cpp
         LIBRARIES bytee::runtime_render
     )
 endif()
@@ -155,6 +155,8 @@ if(BYTEE_RUNTIME_ASSERTS STREQUAL "ON" OR (BYTEE_RUNTIME_ASSERTS STREQUAL "AUTO"
             "message:   attachment: the parent of entity 1 has no Animator")
     endif()
     if(TARGET bytee::runtime_render)
+        bytee_runtime_add_death_case(light_without_transform
+            "message:   add_lights: an entity has a light but no transforms")
         bytee_runtime_add_death_case(mesh_without_transform
             "message:   add_meshes: an entity has a MeshInstance but no transforms")
     endif()

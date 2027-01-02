@@ -83,6 +83,7 @@ TEST_CASE("Everyone is in the picture") {
     static_cast<void>(game.show(frame));
     CHECK(frame.skinned_objects().size() == 15); // the player and the crowd
     CHECK(frame.objects().size() > 6 * 2);       // crates and their bands, and the rest
+    CHECK(frame.point_lights().size() == 1);     // in the player's hand
     // Lamps and eyes are in their places, at their size, from the first picture on.
     CHECK(std::ranges::none_of(frame.objects(), [](const render::Object& object) {
         return object.transform.scale == math::Vec3{1.0f, 1.0f, 1.0f};
